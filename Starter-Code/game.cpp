@@ -15,8 +15,23 @@
 #include <iostream>  // for cout / cin
 #include <string>    // for string
 #include <cmath>     // for cos, sin, sqrt, etc.
+#include <fstream>   //can read and write data (to save)
+#include <cstdlib>    // for functions such as rand, srand
 
 using namespace std;
+
+    // CONSTANTS: 
+const int GRID= 20;  // 20 rows and 20 columns
+const int CELLSIZE= 32;     
+const int windowWidth = 1000;
+const int windowHeight = 750;
+const int carlimit= 7;    // keeping it small to avoid traffic
+const int passengerlimit= 6;   //no. of passengers
+const int obstacleslimit= 11;   // no. of obstacles
+const int roundtime= 180;      // 180 seconds for one round(3 minutes)
+const int MIN_PASSENGERS = 5;  // minimum passengers standing on the board
+
+
 
 
 // ============================================================
@@ -27,8 +42,9 @@ using namespace std;
 
 // Position of the player's car (x = horizontal, y = vertical).
 // (0, 0) is the bottom-left corner of the window.
-int carX = 400;
-int carY = 400;
+        
+int carX = 0;   
+int carY = 760;   //800-40
 
 // The player's score (increases as the game progresses).
 int score = 0;
@@ -64,8 +80,17 @@ void SetCanvasSize(int width, int height) {
 //  To change the car's appearance, modify what's inside here.
 // ============================================================
 void drawCar() {
-    DrawSquare(carX, carY, 20, colors[yellow]);
+    // lower of the car
+    DrawRectangle(carX +4, carY +10, 32, 14, colors[WHITE]);
+    // upper small part of the car
+    DrawRectangle(carX +12, carY +24, 16, 10,colors[WHITE]);
+    // tyres of the car
+    DrawCircle(carX +10, carY +10, 8, colors[BLACK]);
+    DrawCircle(carX +30, carY +10, 8 , colors[BLACK]);
+    
 }
+
+
 
 
 // ============================================================
@@ -147,7 +172,10 @@ void GameDisplay() {
 
     // Show everything on screen (do not remove this line)
     glutSwapBuffers();
+
+    
 }
+
 
 
 // ============================================================
@@ -320,6 +348,7 @@ int main(int argc, char* argv[]) {
     // Hand control to the library – it will call our functions as needed.
     // This line never returns.
     glutMainLoop();
+
 
     return 0;
 }
