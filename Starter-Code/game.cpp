@@ -81,6 +81,15 @@ const int P_BARBG = 41;
 const int P_WARN = 42;
 const int PALETTE_SIZE = 43;
 
+float PAL[PALETTE_SIZE][3] = {
+    { 0.06f, 0.07f, 0.14f },          // P_BG deap navy blue
+    { 0.20f, 0.22f, 0.27f },          // P_asphalt
+    { 0.55f, 0.58f, 0.65f },          // P_CURB
+    { 0.98f, 0.82f, 0.25f },          // P_LANE
+    { 0.30f, 0.25f, 0.55f },          // P_BLD0
+    { 0.55f, 0.25f, 0.40f },          // P_BLD1
+    { 0.17f, 0.42f, 0.48f },          // P_BLD2
+
 // ============================================================
 //  GLOBAL VARIABLES
 //  Variables declared here are accessible from every function.
