@@ -1,6 +1,10 @@
 //NAME: FATIMA RIAZ
 //ROLL NO: 260201028
 // CS 07 A
+//============================================================
+       //JAVERIA ALI RAJA
+       // ROLL NO. 260201022
+       // CS 07-A
 // ============================================================
 //  game.cpp  –  Rush Hour Game
 //  Department of Computing
