@@ -39,7 +39,47 @@ const int roundtime= 180;      // 180 seconds for one round(3 minutes)
 const int MIN_PASSENGERS = 5;  // minimum passengers standing on the board
 
 
-
+// ============================================================
+//PALATE COLOURS
+const int P_BG = 0;
+const int P_asphalt = 1;
+const int P_CURB = 2;
+const int P_LANE = 3;
+const int P_BLD0 = 4;
+const int P_BLD1 = 5;
+const int P_BLD2 = 6;
+const int P_BLD = 7;
+const int P_WIN_ON = 8;
+const int P_WIN_OFF = 9;
+const int P_CONE = 10;
+const int P_CONE_STRIPE = 11;
+const int P_CONE_BASE = 12;
+const int P_CARD0 = 13;
+const int P_TAXI_Y = 19;
+const int P_TAXI_R = 20;
+const int P_ROOF = 21;
+const int P_GLASS = 22;
+const int P_TIRE = 23;
+const int P_LIGHT_F = 24;
+const int P_LIGHT_B = 25;
+const int P_SKIN = 26;
+const int P_SHIRT = 27;
+const int P_PANTS = 28;
+const int P_GOAL_GOLD = 29;
+const int P_GOAL_IN = 30;
+const int P_WHITE = 31;
+const int P_PANEL = 32;
+const int P_PANEL2 = 33;
+const int P_ACCENT = 34;
+const int P_GOLD = 35;
+const int P_MUTED = 36;
+const int P_OK = 37;
+const int P_BAD = 38;
+const int P_SILVER = 39;
+const int P_BRONZE = 40;
+const int P_BARBG = 41;
+const int P_WARN = 42;
+const int PALETTE_SIZE = 43;
 
 // ============================================================
 //  GLOBAL VARIABLES
