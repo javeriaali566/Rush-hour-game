@@ -81,6 +81,18 @@ const int P_BARBG = 41;
 const int P_WARN = 42;
 const int PALETTE_SIZE = 43;
 
+
+//=================================================================
+// screens                    //they can be given any values but should be different from eachother
+//=================================================================
+const int SCR_MENU = 0;
+const int SCR_BOARD = 1;
+const int SCR_PICK_TAXI = 2;
+const int SCR_NAME = 3;
+const int SCR_PLAY = 4;
+const int SCR_END = 5;
+
+
 float PAL[PALETTE_SIZE][3] = {
     { 0.06f, 0.07f, 0.14f },          // P_BG deap navy blue
     { 0.20f, 0.22f, 0.27f },          // P_asphalt
@@ -90,6 +102,44 @@ float PAL[PALETTE_SIZE][3] = {
     { 0.55f, 0.25f, 0.40f },          // P_BLD1 PLUM
     { 0.17f, 0.42f, 0.48f },          // P_BLD2 DEEP TEAL 
     { 0.60f, 0.35f, 0.25f },          // P_BLD3 BRICK
+    { 1.00f, 0.92f, 0.55f },          // P_WIN_ON
+    { 0.12f, 0.14f, 0.22f },          // P_WIN_OFF
+    { 1.00f, 0.45f, 0.10f },          // P_CONE
+    { 0.97f, 0.97f, 0.97f },          // P_CONE_STRIPE
+    { 0.15f, 0.15f, 0.18f },        // P_CONE_BASE
+    { 0.10f, 0.70f, 0.70f },            // P_CAR0      teal
+    { 0.55f, 0.35f, 0.90f },          // P_CAR1      violet
+    { 0.55f, 0.85f, 0.20f },            // P_CAR2      lime
+    { 0.35f, 0.65f, 1.00f },            // P_CAR3      sky blue
+    { 0.78f, 0.80f, 0.85f },            // P_CAR4      silver
+    { 1.00f, 0.60f, 0.15f },            // P_CAR5      orange
+    { 1.00f, 0.85f, 0.00f },            // P_TAXI_Y
+    { 0.95f, 0.12f, 0.15f },           // P_TAXI_R
+    { 0.10f, 0.12f, 0.20f },            // P_ROOF
+    { 0.60f, 0.90f, 1.00f },             // P_GLASS
+    { 0.05f, 0.05f, 0.07f },             // P_TIRE
+    { 1.00f, 1.00f, 0.80f },            // P_LIGHT_F
+    { 0.90f, 0.10f, 0.10f },            // P_LIGHT_B
+    { 0.98f, 0.80f, 0.65f },             // P_SKIN
+    { 0.95f, 0.35f, 0.60f },           // P_SHIRT
+    { 0.20f, 0.25f, 0.50f },             // P_PANTS
+    { 1.00f, 0.78f, 0.10f },             // P_GOAL_GOLD
+    { 0.05f, 0.35f, 0.30f },           // P_GOAL_IN
+    { 1.00f, 1.00f, 1.00f },          // P_WHITE
+    { 0.10f, 0.12f, 0.22f },         // P_PANEL
+    { 0.16f, 0.19f, 0.32f },               // P_PANEL2
+    { 0.45f, 0.30f, 0.95f },             // P_ACCENT    violet banner
+    { 1.00f, 0.82f, 0.25f },             // P_GOLD
+    { 0.65f, 0.70f, 0.85f },          // P_MUTED
+    { 0.30f, 0.95f, 0.55f },             // P_OK
+    { 1.00f, 0.35f, 0.35f },             // P_BAD
+    { 0.80f, 0.82f, 0.88f },            // P_SILVER
+    { 0.80f, 0.50f, 0.25f },           // P_BRONZE
+    { 0.20f, 0.22f, 0.35f },           // P_BARBG
+    { 1.00f, 0.65f, 0.20f },             // P_WARN
+};
+ 
+
 
 // ============================================================
 //  GLOBAL VARIABLES
@@ -100,6 +150,17 @@ float PAL[PALETTE_SIZE][3] = {
 // Position of the player's car (x = horizontal, y = vertical).
 // (0, 0) is the bottom-left corner of the window.
         
+
+
+int currentScreen = SCR_MENU;         //the present screen
+
+bool roadMap[GRID][GRID];         // true = road, false = building
+
+    // obstacles
+int blockRow[BLOCK_LIMIT];           //row of obstacle(cone)
+int blockCol[BLOCK_LIMIT];           //column of obstacle(cone)
+int blockTotal = 0;                  //number of cones used
+
 int carX = 0;   
 int carY = 760;   //800-40
 
