@@ -249,6 +249,31 @@ void SetCanvasSize(int width, int height) {
     glLoadIdentity();
 }
 
+//row 0 is the top but opengl draws row 0 at the bottom, so we need to change to convert
+int screenY(int row) {
+    return (GRID - 1 - row) * CELL_PX;
+}
+
+//RANDOM NUMBER GENERATOR
+int pickRandom(int n) {
+    if(n <= 0) return 0;
+    return rand() % n;
+}
+
+//particular cell on the game board or not(r= row, c= column)
+bool onRoad(int r, int c) {
+    if(r < 0 || r >= GRID || c < 0 || c >= GRID) return false;
+    return roadMap[r][c];
+}
+
+// searching for stuff at a cell (r= row, c= column) and return true or -1 if not found
+int blockAt(int r, int c) {
+    for(int i = 0; i < blockTotal; i++) {
+        if(blockRow[i] == r && blockCol[i] == c) return i;
+    }
+    return -1;
+}
+
 
 // ============================================================
 //  drawCar
