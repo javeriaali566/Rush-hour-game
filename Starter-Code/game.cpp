@@ -182,6 +182,44 @@ int carPassFacing[CAR_LIMIT];             //face of car while overtaking
 bool carHitFlag[CAR_LIMIT];               // car has already hit the taxi
 int carTotal = 0;
 
+//taxi informations
+int myRow = 0;          //row of taxi
+int myCol = 0;          //column of taxi
+int myTaxi = 1;        //1=(fast)yellow,  2=(slow)red
+int points = 0;          //points scored by taxi
+int secoundsLeft = ROUND_SECONDS;   //time left in seconds
+int roundStartMs = 0;
+int dropCount = 0;
+int myStepTrick = 0;
+
+//the last thing taxi crash into (0=none, 1=obstacle, 2=car, 3=building)
+int hitRow = -1;
+int hitCol = -1;
+int hitType = 0;
+int hitWho = -1;   //which car was hit (if hitType=2)
+
+//passenger information(if he/she is waiting or in taxi)
+bool onBoard = false;
+int goalRow = -1;
+int goalCol = -1;
+
+//arrow keys
+bool arrowLeft = false;
+bool arrowRight = false;
+bool arrowUp = false;
+bool arrowDown = false;
+
+//high score information
+bool scoreStored = false;
+string pilotName = "";
+string bestNames[5];
+int bestScores[5];
+int bestTotal = 0;
+
+// result of last successful free-cell search
+int foundRow = 0;
+int foundCol = 0;
+
 int carX = 0;   
 int carY = 760;   //800-40
 
