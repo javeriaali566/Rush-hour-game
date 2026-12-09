@@ -32,12 +32,12 @@ const int GRID= 20;  // 20 rows and 20 columns
 const int CELLSIZE= 32;     
 const int windowWidth = 1000;
 const int windowHeight = 750;
-const int carlimit= 7;    // keeping it small to avoid traffic
-const int passengerlimit= 6;   //no. of passengers
-const int obstacleslimit= 11;   // no. of obstacles
-const int roundtime= 180;      // 180 seconds for one round(3 minutes)
+const int CAR_LIMIT = 7;    // keeping it small to avoid traffic
+const int PASSENGER_LIMIT = 5;   //no. of passengers
+const int BLOCK_LIMIT = 10;       // max obstacles
+const int ROUND_SECONDS= 180;      // 180 seconds for one round(3 minutes)
 const int MIN_PASSENGERS = 5;  // minimum passengers standing on the board
-
+const int TRAIL_LEN = 6;          // how many past cells a car remembers
 
 // ============================================================
 //PALATE COLOURS
@@ -160,6 +160,27 @@ bool roadMap[GRID][GRID];         // true = road, false = building
 int blockRow[BLOCK_LIMIT];           //row of obstacle(cone)
 int blockCol[BLOCK_LIMIT];           //column of obstacle(cone)
 int blockTotal = 0;                  //number of cones used
+
+   // waiting passengers
+int waitRow[PASSENGER_LIMIT];
+int waitCol[PASSENGER_LIMIT];
+int waitTotal = 0;
+
+   // traffic cars (one slot per car in each array)
+int carRow[CAR_LIMIT];
+int carCol[CAR_LIMIT];
+int carFacing[CAR_LIMIT];                 // 0 up, 1 down, 2 left, 3 right
+int carTick[CAR_LIMIT];                   // counts timer ticks between moves
+int carColor[CAR_LIMIT];                  // palette index
+int carTrailRow[CAR_LIMIT][TRAIL_LEN];    // recently visited cells
+int carTrailCol[CAR_LIMIT][TRAIL_LEN];
+int carTrailSize[CAR_LIMIT];
+int carTrailNext[CAR_LIMIT];
+int carPassPhase[CAR_LIMIT];              // overtake tacking: 0, 1 or 2
+int carPassAxis[CAR_LIMIT];               
+int carPassFacing[CAR_LIMIT];             //face of car while overtaking
+bool carHitFlag[CAR_LIMIT];               // car has already hit the taxi
+int carTotal = 0;
 
 int carX = 0;   
 int carY = 760;   //800-40
