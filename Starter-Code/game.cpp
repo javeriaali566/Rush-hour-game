@@ -29,7 +29,7 @@ using namespace std;
 
     // CONSTANTS: 
 const int GRID= 20;  // 20 rows and 20 columns
-const int CELLSIZE= 32;     
+const int CELL_PX= 32;     
 const int windowWidth = 1000;
 const int windowHeight = 750;
 const int CAR_LIMIT = 7;    // keeping it small to avoid traffic
@@ -190,18 +190,18 @@ int points = 0;          //points scored by taxi
 int secoundsLeft = ROUND_SECONDS;   //time left in seconds
 int roundStartMs = 0;
 int dropCount = 0;
-int myStepTrick = 0;
+int myStepTrick = 0;     //taxi movement
 
-//the last thing taxi crash into (0=none, 1=obstacle, 2=car, 3=building)
+//the last thing taxi crash into (0=none, 1=obstacle, 2=car, 3=building)=hitType
 int hitRow = -1;
 int hitCol = -1;
 int hitType = 0;
 int hitWho = -1;   //which car was hit (if hitType=2)
 
 //passenger information(if he/she is waiting or in taxi)
-bool onBoard = false;
-int goalRow = -1;
-int goalCol = -1;
+bool onBoard = false;      //passenger in the car(currently no passenger)
+int goalRow = -1;          // row of passenger's destination
+int goalCol = -1;          // column of passenger's destination
 
 //arrow keys
 bool arrowLeft = false;
@@ -211,12 +211,12 @@ bool arrowDown = false;
 
 //high score information
 bool scoreStored = false;
-string pilotName = "";
-string bestNames[5];
-int bestScores[5];
-int bestTotal = 0;
+string pilotName = "";       //empty string(player hasn't entered their name)
+string bestNames[5];         //top 5 players
+int bestScores[5];           //top 5 best scores
+int bestTotal = 0;           //initially no best score
 
-// result of last successful free-cell search
+// result of last successful free-cell search (finds empty position on the game board to place the object)
 int foundRow = 0;
 int foundCol = 0;
 
@@ -262,16 +262,65 @@ int pickRandom(int n) {
 
 //particular cell on the game board or not(r= row, c= column)
 bool onRoad(int r, int c) {
-    if(r < 0 || r >= GRID || c < 0 || c >= GRID) return false;
+    if(r < 0 || r >= GRID || c < 0 || c >= GRID) return false;  //true=road , false=no road
     return roadMap[r][c];
 }
 
-// searching for stuff at a cell (r= row, c= column) and return true or -1 if not found
+// searching for any obstacle at a cell (r= row, c= column) and return true or -1 if not found
 int blockAt(int r, int c) {
     for(int i = 0; i < blockTotal; i++) {
         if(blockRow[i] == r && blockCol[i] == c) return i;
     }
     return -1;
+}
+
+//waiting passengers
+int waitingAt(int r, int c) {          
+    for (int i = 0; i < waitTotal; i++)
+        if (waitRow[i] == r && waitCol[i] == c) return i;
+    return -1;
+}
+
+// 'skip' lets a car ignore itself (use -1 to skip nobody)
+int carAt(int r, int c, int skip) { 
+    for (int i = 0; i < carTotal; i++)            //checks all the cars in the game
+        if (i != skip && carRow[i] == r && carCol[i] == c) return i;
+    return -1;
+}
+
+bool cellTaken(int r, int c) {
+    if (r == myRow && c == myCol) return true;
+    if (blockAt(r, c) != -1) return true;
+    if (waitingAt(r, c) != -1) return true;
+    if (carAt(r, c, -1) != -1) return true;
+    if (onBoard && r == goalRow && c == goalCol) return true;
+    return false;
+}
+
+bool cellIsFree(int r, int c) {
+    return onRoad(r, c) && !cellTaken(r, c);
+}
+
+// finds an empty road cell and stores it in foundRow / foundCol
+bool findFreeRoad() {
+    for (int tries = 0; tries < 500; tries++) {
+        int r = pickRandom(GRID);
+        int c = pickRandom(GRID);
+        if (cellIsFree(r, c)) {
+            foundRow = r;
+            foundCol = c;
+            return true;
+        }
+    }
+    // fallback: scan the whole board
+    for (int r = 0; r < GRID; r++)
+        for (int c = 0; c < GRID; c++)
+            if (cellIsFree(r, c)) {
+                foundRow = r;
+                foundCol = c;
+                return true;
+            }
+    return false;
 }
 
 
