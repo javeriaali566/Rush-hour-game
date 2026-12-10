@@ -284,21 +284,22 @@ int waitingAt(int r, int c) {
 // 'skip' lets a car ignore itself (use -1 to skip nobody)
 int carAt(int r, int c, int skip) { 
     for (int i = 0; i < carTotal; i++)            //checks all the cars in the game
-        if (i != skip && carRow[i] == r && carCol[i] == c) return i;
+        if (i != skip && carRow[i] == r && carCol[i] == c) return i;        
     return -1;
 }
 
 bool cellTaken(int r, int c) {
-    if (r == myRow && c == myCol) return true;
-    if (blockAt(r, c) != -1) return true;
-    if (waitingAt(r, c) != -1) return true;
-    if (carAt(r, c, -1) != -1) return true;
+    if (r == myRow && c == myCol) return true;         //myrow=current taxi's row & mycol=current column taxi
+    if (blockAt(r, c) != -1) return true;              // shows obstacle is present
+    if (waitingAt(r, c) != -1) return true;           //passenger waiting
+    if (carAt(r, c, -1) != -1) return true;           //checks car is present or not
     if (onBoard && r == goalRow && c == goalCol) return true;
     return false;
 }
 
 bool cellIsFree(int r, int c) {
-    return onRoad(r, c) && !cellTaken(r, c);
+    return onRoad(r, c) && !cellTaken(r, c);   //cell will be free only if both conditions are true
+                                               //it is on the road,nothing is occupying it
 }
 
 // finds an empty road cell and stores it in foundRow / foundCol
