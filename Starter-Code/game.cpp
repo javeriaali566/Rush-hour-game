@@ -28,8 +28,8 @@
 using namespace std;
 
     // CONSTANTS: 
-const int GRID= 20;  // 20 rows and 20 columns
-const int CELL_PX= 32;     
+const int GRID= 24;  // 24 rows and 24 columns
+const int CELL_PX= 42;     
 const int windowWidth = 1000;
 const int windowHeight = 750;
 const int CAR_LIMIT = 7;    // keeping it small to avoid traffic
@@ -230,7 +230,7 @@ int score = 0;
 // true  -> moving left
 // false -> moving right
 bool movingLeft = true;
-
+bool roadmap[GRID][GRID];
 
 // ============================================================
 //  SetCanvasSize
@@ -249,10 +249,67 @@ void SetCanvasSize(int width, int height) {
     glLoadIdentity();
 }
 
-//row 0 is the top but opengl draws row 0 at the bottom, so we need to change to convert
-int screenY(int row) {
-    return (GRID - 1 - row) * CELL_PX;
-}
+    //DRAW GRID
+ void DrawGrid()
+ {
+    // vertical lines( | )
+    for (int i=0; i<=GRID; i++)
+    {
+        int x=i*CELL_PX;
+        DrawLine(x,0,x,GRID*CELL_PX,1,colors[MISTY_ROSE]);
+    }
+    //horizontal lines ( ___ )
+    for(int i=0;i<=GRID; i++)
+    {
+        int y=i*CELL_PX;
+        DrawLine(0,y,GRID*CELL_PX,y,1,colors[MISTY_ROSE]);
+    }
+ }
+
+  // CELLS FOR ROADS
+  void initializeroadmap()
+  {
+    for {int r=0; r<GRID ;r++}
+    {
+        for (int c=0; c< GRID; c++)
+        {
+            roadmap[r][c]=false;
+        }
+    }
+    for (int c=0; c< GRID; c++)   //HORIZONTAL ROADS
+    {
+        roadmap[1][c]=true;
+        roadmap[4][c]=true;
+        roadmap[7][c]=true;
+    }
+    for (int r=0; r< GRID; r++)   //VERTICAL ROADS
+    {
+        roadmap[r][2]=true;
+        roadmap[r][5]=true;
+        roadmap[r][8]=true;
+    }
+  }
+ 
+  // FOR DRAWING ROADS 
+  void Drawroad()
+  {
+    
+    for ( int r=0; r<GRID ; r++)
+    {
+        for (int c=0; c<GRID; c++)
+        {
+            if (roadmap[r][c]==true)
+            {
+                int x=c*CELL_PX;
+                int y= (GRID-1-r)* CELL_PX;
+       
+                DrawSquare(x,y,CELL_PX,colors[BLACK]);    
+        }
+    }
+  }
+  }
+
+
 
 //RANDOM NUMBER GENERATOR
 int pickRandom(int n) {
@@ -260,11 +317,7 @@ int pickRandom(int n) {
     return rand() % n;
 }
 
-//particular cell on the game board or not(r= row, c= column)
-bool onRoad(int r, int c) {
-    if(r < 0 || r >= GRID || c < 0 || c >= GRID) return false;  //true=road , false=no road
-    return roadMap[r][c];
-}
+
 
 // searching for any obstacle at a cell (r= row, c= column) and return true or -1 if not found
 int blockAt(int r, int c) {
@@ -384,42 +437,17 @@ void GameDisplay() {
     // --- Set background color (Red, Green, Blue, Alpha) ---
     // All values are between 0.0 (dark) and 1.0 (bright).
     // Currently set to solid black.
-    glClearColor(0.0, 0.0, 0.0, 1.0);
+    glClearColor(0.53, 0.81, 0.98, 1.0);
     glClear(GL_COLOR_BUFFER_BIT);   // apply the background color
 
-    // --- Draw game objects ---
+     // FOR DRAWING ROAD
+    Drawroad();
 
-    // A red square near the bottom center (x=400, y=20, size=40)
-    DrawSquare(400, 20, 40, colors[RED]);
+     // FOR DRAWING THE GRID
+    DrawGrid();
+   
 
-    // A green square in the middle area
-    DrawSquare(250, 250, 20, colors[GREEN]);
-
-    // Display the player's score in the top-left area
-    DrawString(50, 800, "Score = " + Num2Str(score), colors[MISTY_ROSE]);
-
-    // A triangle: three corner points, then a color
-    DrawTriangle(300, 450,   // vertex 1 (x1, y1)
-                 340, 450,   // vertex 2 (x2, y2)
-                 320, 490,   // vertex 3 (x3, y3)
-                 colors[MISTY_ROSE]);
-
-    // A vertical line from (550, 50) to (550, 480) with thickness 10
-    DrawLine(550, 50, 550, 480, 10, colors[MISTY_ROSE]);
-
-    // Three red circles in a row (like traffic lights or lives)
-    DrawCircle(50, 670, 10, colors[BLUE]);
-    DrawCircle(70, 670, 10, colors[RED]);
-    DrawCircle(90, 670, 10, colors[RED]);
-
-    // Some rounded rectangles – (x, y, width, height, color, corner_radius)
-    DrawRoundRect(500, 200,  50, 100, colors[DARK_SEA_GREEN],   70);
-    DrawRoundRect(100, 200, 100,  50, colors[DARK_OLIVE_GREEN],  20);
-    DrawRoundRect(100, 100,  50, 100, colors[DARK_OLIVE_GREEN],  30);
-    DrawRoundRect(200, 100, 100,  50, colors[LIME_GREEN],        40);
-    DrawRoundRect(350, 100, 100,  50, colors[LIME_GREEN],        20);
-
-    // Draw the player's car
+  // Draw the player's car
     drawCar();
 
     // Show everything on screen (do not remove this line)
@@ -581,6 +609,7 @@ int main(int argc, char* argv[]) {
 
     InitRandomizer();                              // seed the random number generator
 
+    initializeroadmap();
     glutInit(&argc, argv);                         // initialize the graphics library
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);  // use double-buffering for smooth animation
     glutInitWindowPosition(50, 50);                // position of the window on screen
@@ -596,7 +625,6 @@ int main(int argc, char* argv[]) {
     glutPassiveMotionFunc(MouseMoved);      // mouse movement (no button held)
     glutMotionFunc(MousePressedAndMoved);   // mouse movement (button held down)
     glutTimerFunc(100, Timer, 0);           // start the timer (fires every 100 ms)
-
     // Hand control to the library – it will call our functions as needed.
     // This line never returns.
     glutMainLoop();
