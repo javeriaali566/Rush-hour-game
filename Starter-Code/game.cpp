@@ -269,7 +269,7 @@ void SetCanvasSize(int width, int height) {
   // CELLS FOR ROADS
   void initializeroadmap()
   {
-    for {int r=0; r<GRID ;r++}
+    for (int r=0; r<GRID ;r++)
     {
         for (int c=0; c< GRID; c++)
         {
@@ -350,6 +350,10 @@ bool cellTaken(int r, int c) {
     return false;
 }
 
+bool onRoad(int r, int c) {
+    return r >= 0 && r < GRID && c >= 0 && c < GRID && roadmap[r][c];
+}
+
 bool cellIsFree(int r, int c) {
     return onRoad(r, c) && !cellTaken(r, c);   //cell will be free only if both conditions are true
                                                //it is on the road,nothing is occupying it
@@ -377,6 +381,16 @@ bool findFreeRoad() {
     return false;
 }
 
+//Keeps the taxi within the road and avoids obstacles and other cars
+void moveTaxi(int dRow, int dCol) {
+    int r = myRow + dRow, c = myCol + dCol;
+    if (onRoad(r, c) && blockAt(r, c) == -1 && carAt(r, c, -1) == -1) {
+        myRow = r;
+        myCol = c;
+    }
+    carX = myCol * CELL_PX;
+    carY = (GRID - 1 - myRow) * CELL_PX;
+}
 
 // ============================================================
 //  drawCar
