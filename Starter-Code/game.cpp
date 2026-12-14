@@ -231,7 +231,8 @@ int score = 0;
 // false -> moving right
 bool movingLeft = true;
 bool roadmap[GRID][GRID];
-
+//obstacles
+bool obstacle[GRID][GRID] = {false};
 // ============================================================
 //  SetCanvasSize
 //
@@ -308,6 +309,35 @@ void SetCanvasSize(int width, int height) {
     }
   }
   }
+
+  //place obstacles
+
+void placeObstacles()
+{
+    int placed = 0;
+    while (placed < 5)
+    {
+        int r = rand() % GRID;
+        int c = rand() % GRID;
+        if (roadmap[r][c] && !obstacle[r][c])
+        {
+            obstacle[r][c] = true;
+            placed++;
+        }
+    }
+}
+
+//draw obstacles
+
+void drawObstacles()
+{
+    for (int r = 0; r < GRID; r++)
+        for (int c = 0; c < GRID; c++)
+            if (obstacle[r][c])
+                DrawSquare(c * CELL_PX + CELL_PX / 4,
+                           (GRID - 1 - r) * CELL_PX + CELL_PX / 4,
+                           CELL_PX / 2, colors[RED]);
+}
 
 
 
