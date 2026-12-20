@@ -21,66 +21,33 @@
 #include "util.h"    // drawing helpers (DrawCircle, DrawSquare, etc.)
 #include <iostream>  // for cout / cin
 #include <string>    // for string
-#include <cmath>     // for cos, sin, sqrt, etc.
 #include <fstream>   //can read and write data (to save)
 #include <cstdlib>    // for functions such as rand, srand
 
 using namespace std;
 
     // CONSTANTS: 
-const int GRID= 24;  // 24 rows and 24 columns
-const int CELL_PX= 42;     
-const int windowWidth = 1000;
-const int windowHeight = 750;
-const int CAR_LIMIT = 7;    // keeping it small to avoid traffic
-const int PASSENGER_LIMIT = 5;   //no. of passengers
-const int BLOCK_LIMIT = 10;       // max obstacles
-const int ROUND_SECONDS= 180;      // 180 seconds for one round(3 minutes)
-const int MIN_PASSENGERS = 5;  // minimum passengers standing on the board
-const int TRAIL_LEN = 6;          // how many past cells a car remembers
+const int GRID= 20;  // 20 rows and 20 columns
+const int CELL_PX= 36;      //size of a cell
+const int BOARD_X = 20;     //horizontal position    
+const int BOARD_Y = 55;     //vertical position
+const int HUD_X=760;        // the dispaly board
 
-// ============================================================
-//PALATE COLOURS
-const int P_BG = 0;
-const int P_asphalt = 1;
-const int P_CURB = 2;
-const int P_LANE = 3;
-const int P_BLD0 = 4;
-const int P_BLD1 = 5;
-const int P_BLD2 = 6;
-const int P_BLD = 7;
-const int P_WIN_ON = 8;
-const int P_WIN_OFF = 9;
-const int P_CONE = 10;
-const int P_CONE_STRIPE = 11;
-const int P_CONE_BASE = 12;
-const int P_CARD0 = 13;
-const int P_TAXI_Y = 19;
-const int P_TAXI_R = 20;
-const int P_ROOF = 21;
-const int P_GLASS = 22;
-const int P_TIRE = 23;
-const int P_LIGHT_F = 24;
-const int P_LIGHT_B = 25;
-const int P_SKIN = 26;
-const int P_SHIRT = 27;
-const int P_PANTS = 28;
-const int P_GOAL_GOLD = 29;
-const int P_GOAL_IN = 30;
-const int P_WHITE = 31;
-const int P_PANEL = 32;
-const int P_PANEL2 = 33;
-const int P_ACCENT = 34;
-const int P_GOLD = 35;
-const int P_MUTED = 36;
-const int P_OK = 37;
-const int P_BAD = 38;
-const int P_SILVER = 39;
-const int P_BRONZE = 40;
-const int P_BARBG = 41;
-const int P_WARN = 42;
-const int PALETTE_SIZE = 43;
+// Board cell types
+const int ROAD = 0;
+const int BUILDING = 1;
+const int TREE = 2;
+const int BOX = 3;
 
+// Taxi types
+const int YELLOW_TAXI = 0;
+const int RED_TAXI = 1;
+
+const int MAX_CARS = 20;            
+const int MAX_PASSENGERS = 5;      //
+const int MAX_HIGHSCORES = 5;
+const int GAME_TIME_MS = 180000;
+const int WIN_SCORE = 100;
 
 //=================================================================
 // screens                    //they can be given any values but should be different from eachother
@@ -92,54 +59,9 @@ const int SCR_NAME = 3;
 const int SCR_PLAY = 4;
 const int SCR_END = 5;
 
-
-float PAL[PALETTE_SIZE][3] = {
-    { 0.06f, 0.07f, 0.14f },          // P_BG deap navy blue
-    { 0.20f, 0.22f, 0.27f },          // P_asphalt
-    { 0.55f, 0.58f, 0.65f },          // P_CURB
-    { 0.98f, 0.82f, 0.25f },          // P_LANE
-    { 0.30f, 0.25f, 0.55f },          // P_BLD0 INDIGO
-    { 0.55f, 0.25f, 0.40f },          // P_BLD1 PLUM
-    { 0.17f, 0.42f, 0.48f },          // P_BLD2 DEEP TEAL 
-    { 0.60f, 0.35f, 0.25f },          // P_BLD3 BRICK
-    { 1.00f, 0.92f, 0.55f },          // P_WIN_ON
-    { 0.12f, 0.14f, 0.22f },          // P_WIN_OFF
-    { 1.00f, 0.45f, 0.10f },          // P_CONE
-    { 0.97f, 0.97f, 0.97f },          // P_CONE_STRIPE
-    { 0.15f, 0.15f, 0.18f },        // P_CONE_BASE
-    { 0.10f, 0.70f, 0.70f },            // P_CAR0      teal
-    { 0.55f, 0.35f, 0.90f },          // P_CAR1      violet
-    { 0.55f, 0.85f, 0.20f },            // P_CAR2      lime
-    { 0.35f, 0.65f, 1.00f },            // P_CAR3      sky blue
-    { 0.78f, 0.80f, 0.85f },            // P_CAR4      silver
-    { 1.00f, 0.60f, 0.15f },            // P_CAR5      orange
-    { 1.00f, 0.85f, 0.00f },            // P_TAXI_Y
-    { 0.95f, 0.12f, 0.15f },           // P_TAXI_R
-    { 0.10f, 0.12f, 0.20f },            // P_ROOF
-    { 0.60f, 0.90f, 1.00f },             // P_GLASS
-    { 0.05f, 0.05f, 0.07f },             // P_TIRE
-    { 1.00f, 1.00f, 0.80f },            // P_LIGHT_F
-    { 0.90f, 0.10f, 0.10f },            // P_LIGHT_B
-    { 0.98f, 0.80f, 0.65f },             // P_SKIN
-    { 0.95f, 0.35f, 0.60f },           // P_SHIRT
-    { 0.20f, 0.25f, 0.50f },             // P_PANTS
-    { 1.00f, 0.78f, 0.10f },             // P_GOAL_GOLD
-    { 0.05f, 0.35f, 0.30f },           // P_GOAL_IN
-    { 1.00f, 1.00f, 1.00f },          // P_WHITE
-    { 0.10f, 0.12f, 0.22f },         // P_PANEL
-    { 0.16f, 0.19f, 0.32f },               // P_PANEL2
-    { 0.45f, 0.30f, 0.95f },             // P_ACCENT    violet banner
-    { 1.00f, 0.82f, 0.25f },             // P_GOLD
-    { 0.65f, 0.70f, 0.85f },          // P_MUTED
-    { 0.30f, 0.95f, 0.55f },             // P_OK
-    { 1.00f, 0.35f, 0.35f },             // P_BAD
-    { 0.80f, 0.82f, 0.88f },            // P_SILVER
-    { 0.80f, 0.50f, 0.25f },           // P_BRONZE
-    { 0.20f, 0.22f, 0.35f },           // P_BARBG
-    { 1.00f, 0.65f, 0.20f },             // P_WARN
-};
- 
-
+// Direction vectors: Up, Right, Down, Left
+const int dRow[4] = { -1, 0, 1, 0 };
+const int dCol[4] = { 0, 1, 0, -1 };
 
 // ============================================================
 //  GLOBAL VARIABLES
@@ -154,85 +76,207 @@ float PAL[PALETTE_SIZE][3] = {
 
 int currentScreen = SCR_MENU;         //the present screen
 
-bool roadMap[GRID][GRID];         // true = road, false = building
+bool board[GRID][GRID];         
 
-    // obstacles
-int blockRow[BLOCK_LIMIT];           //row of obstacle(cone)
-int blockCol[BLOCK_LIMIT];           //column of obstacle(cone)
-int blockTotal = 0;                  //number of cones used
-
+ 
    // waiting passengers
-int waitRow[PASSENGER_LIMIT];
-int waitCol[PASSENGER_LIMIT];
-int waitTotal = 0;
+int pasRow[PASSENGER_LIMIT];
+int pasCol[PASSENGER_LIMIT];
+int pasDestRow[MAX_PASSENGERS];
+int pasDestCol[MAX_PASSENGERS];
+bool pasActive[MAX_PASSENGERS];
+
 
    // traffic cars (one slot per car in each array)
 int carRow[CAR_LIMIT];
 int carCol[CAR_LIMIT];
-int carFacing[CAR_LIMIT];                 // 0 up, 1 down, 2 left, 3 right
-int carTick[CAR_LIMIT];                   // counts timer ticks between moves
-int carColor[CAR_LIMIT];                  // palette index
-int carTrailRow[CAR_LIMIT][TRAIL_LEN];    // recently visited cells
-int carTrailCol[CAR_LIMIT][TRAIL_LEN];
-int carTrailSize[CAR_LIMIT];
-int carTrailNext[CAR_LIMIT];
-int carPassPhase[CAR_LIMIT];              // overtake tacking: 0, 1 or 2
-int carPassAxis[CAR_LIMIT];               
-int carPassFacing[CAR_LIMIT];             //face of car while overtaking
-bool carHitFlag[CAR_LIMIT];               // car has already hit the taxi
-int carTotal = 0;
+int carFacing[CAR_LIMIT];   
+int carColor[CAR_LIMIT];              
+bool carActive[MAX_CARS];
+int carOvertakeTimer[MAX_CARS];
+
 
 //taxi informations
-int myRow = 0;          //row of taxi
-int myCol = 0;          //column of taxi
-int myTaxi = 1;        //1=(fast)yellow,  2=(slow)red
-int points = 0;          //points scored by taxi
-int secoundsLeft = ROUND_SECONDS;   //time left in seconds
-int roundStartMs = 0;
-int dropCount = 0;
-int myStepTrick = 0;     //taxi movement
+int taxiRow = 0;          //row of taxi
+int taxiCol = 0;          //column of taxi
+int taxiColor = 0;  
+bool taxiCarrying = false;
+int taxiDestRow = -1;
+int taxiDestCol = -1;
+int taxiHitCooldown = 0;     
 
-//the last thing taxi crash into (0=none, 1=obstacle, 2=car, 3=building)=hitType
-int hitRow = -1;
-int hitCol = -1;
-int hitType = 0;
-int hitWho = -1;   //which car was hit (if hitType=2)
 
-//passenger information(if he/she is waiting or in taxi)
-bool onBoard = false;      //passenger in the car(currently no passenger)
-int goalRow = -1;          // row of passenger's destination
-int goalCol = -1;          // column of passenger's destination
+// Leaderboard
+string highNames[MAX_HIGHSCORES];
+int highScores[MAX_HIGHSCORES];
+int highCount = 0;
 
-//arrow keys
-bool arrowLeft = false;
-bool arrowRight = false;
-bool arrowUp = false;
-bool arrowDown = false;
 
-//high score information
-bool scoreStored = false;
-string pilotName = "";       //empty string(player hasn't entered their name)
-string bestNames[5];         //top 5 players
-int bestScores[5];           //top 5 best scores
-int bestTotal = 0;           //initially no best score
-
-// result of last successful free-cell search (finds empty position on the game board to place the object)
-int foundRow = 0;
-int foundCol = 0;
-
-int carX = 0;   
-int carY = 760;   //800-40
-
-// The player's score (increases as the game progresses).
+// Game stats
+string playerName = "";
+int selectedColorChoice = 0;   // 0 = Yellow, 1 = Red, 2 = Random
 int score = 0;
+int passengersDropped = 0;
+int overtakesCount = 0;
+int activeCarCount = 4;
+int elapsedMs = 0;
+bool scoreSaved = false;
 
-// Controls which direction the demo car is moving.
-// true  -> moving left
-// false -> moving right
-bool movingLeft = true;
-bool roadmap[GRID][GRID];
-//obstacles
-bool obstacle[GRID][GRID] = {false};
+int trafficMoveInterval = 6;
+int trafficTickCounter = 0;
+string statusMessage = "Welcome! Pick up passengers with SPACE.";
+int statusTimer = 0;
+
+
+// ============================================================================
+//  FUNCTION PROTOTYPES
+// ============================================================================
+void loadHighScores();
+void saveHighScores(string name, int newScore);
+bool boardIsConnected();
+
+
+
+
+
+// ============================================================================
+//  HIGH SCORES (file handling)
+// ============================================================================
+
+void loadHighScores() {
+    highCount = 0;
+    for (int i = 0; i < MAX_HIGHSCORES; i++) {
+        highNames[i] = "---";
+        highScores[i] = 0;
+    }
+
+    ifstream inFile("highscores.txt");
+    if (!inFile.is_open()) {
+        return;
+    }
+
+    string n;
+    int s;
+    while (highCount < MAX_HIGHSCORES && (inFile >> n >> s)) {
+        highNames[highCount] = n;
+        highScores[highCount] = s;
+        highCount++;
+    }
+    inFile.close();
+}
+
+void saveHighScores(string name, int newScore) {
+    if (name == "") {
+        name = "Driver";
+    }
+    for (int i = 0; i < (int)name.size(); i++) {
+        if (name[i] == ' ') {
+            name[i] = '_';
+        }
+    }
+
+    // Temporary arrays with room for one extra entry
+    string tempNames[MAX_HIGHSCORES + 1];
+    int tempScores[MAX_HIGHSCORES + 1];
+    int total = highCount;
+
+    for (int i = 0; i < total; i++) {
+        tempNames[i] = highNames[i];
+        tempScores[i] = highScores[i];
+    }
+    tempNames[total] = name;
+    tempScores[total] = newScore;
+    total++;
+
+    // Bubble sort (highest first)
+    for (int i = 0; i < total - 1; i++) {
+        for (int j = 0; j < total - i - 1; j++) {
+            if (tempScores[j] < tempScores[j + 1]) {
+                int t = tempScores[j];
+                tempScores[j] = tempScores[j + 1];
+                tempScores[j + 1] = t;
+
+                string tn = tempNames[j];
+                tempNames[j] = tempNames[j + 1];
+                tempNames[j + 1] = tn;
+            }
+        }
+    }
+
+    if (total > MAX_HIGHSCORES) {
+        highCount = MAX_HIGHSCORES;
+    } else {
+        highCount = total;
+    }
+    for (int i = 0; i < highCount; i++) {
+        highNames[i] = tempNames[i];
+        highScores[i] = tempScores[i];
+    }
+
+    ofstream outFile("highscores.txt");
+    if (outFile.is_open()) {
+        for (int i = 0; i < highCount; i++) {
+            outFile << highNames[i] << " " << highScores[i] << "\n";
+        }
+        outFile.close();
+    }
+}
+
+
+// Checks that all 4 corners are roads and all road cells connect to (0,0)
+bool boardIsConnected() {
+    if (board[0][0] != ROAD || board[0][GRID_SIZE - 1] != ROAD ||
+        board[GRID_SIZE - 1][0] != ROAD || board[GRID_SIZE - 1][GRID_SIZE - 1] != ROAD) {
+        return false;
+    }
+}
+
+bool visited[GRID_SIZE][GRID_SIZE];
+    int qR[400];
+    int qC[400];
+    for (int r = 0; r < GRID_SIZE; r++) {
+        for (int c = 0; c < GRID_SIZE; c++) {
+            visited[r][c] = false;
+        }
+    }
+
+    int front = 0;
+    int rear = 0;
+    qR[rear] = 0;
+    qC[rear] = 0;
+    rear++;
+    visited[0][0] = true;
+
+    while (front < rear) {
+        int cr = qR[front];
+        int cc = qC[front];
+        front++;
+
+        for (int d = 0; d < 4; d++) {
+            int nr = cr + dRow[d];
+            int nc = cc + dCol[d];
+            if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
+                if (!visited[nr][nc] && board[nr][nc] == ROAD) {
+                    visited[nr][nc] = true;
+                    qR[rear] = nr;
+                    qC[rear] = nc;
+                    rear++;
+                }
+            }
+        }
+    }
+
+    for (int r = 0; r < GRID_SIZE; r++) {
+        for (int c = 0; c < GRID_SIZE; c++) {
+            if (board[r][c] == ROAD && !visited[r][c]) {
+                return false;
+            }
+        }
+    }
+    return true;
+
+
+
 // ============================================================
 //  SetCanvasSize
 //
