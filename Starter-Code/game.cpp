@@ -134,7 +134,9 @@ int statusTimer = 0;
 void loadHighScores();
 void saveHighScores(string name, int newScore);
 bool boardIsConnected();
-
+void generateBoard();
+bool isCarAt(int r, int c, int ignoreIndex);
+bool isPassengerAt(int r, int c);
 
 
 
@@ -275,6 +277,103 @@ bool visited[GRID_SIZE][GRID_SIZE];
     }
     return true;
 
+    void generateBoard() {
+    for (int r = 0; r < GRID_SIZE; r++) {
+        for (int c = 0; c < GRID_SIZE; c++) {
+            board[r][c] = ROAD;
+        }
+    }
+
+    // List of cells where a building may go (not corners / start area)
+    int candR[400];
+    int candC[400];
+    int candCount = 0;
+    for (int r = 0; r < GRID_SIZE; r++) {
+        for (int c = 0; c < GRID_SIZE; c++) {
+            if ((r == 0 && c == 0) || (r == 0 && c == 1) || (r == 1 && c == 0) ||
+                (r == 0 && c == GRID_SIZE - 1) ||
+                (r == GRID_SIZE - 1 && c == 0) ||
+                (r == GRID_SIZE - 1 && c == GRID_SIZE - 1)) {
+                continue;
+            }
+            candR[candCount] = r;
+            candC[candCount] = c;
+            candCount++;
+        }
+    }
+
+    // Shuffle the list
+    for (int i = candCount - 1; i > 0; i--) {
+        int j = (int)GetRandInRange(0, i + 1);
+        int tr = candR[i];
+        candR[i] = candR[j];
+        candR[j] = tr;
+        int tc = candC[i];
+        candC[i] = candC[j];
+        candC[j] = tc;
+    }
+
+    // Place 140 buildings (35% of 400) if the board stays connected
+    int placed = 0;
+    for (int i = 0; i < candCount && placed < 140; i++) {
+        board[candR[i]][candC[i]] = BUILDING;
+        if (boardIsConnected()) {
+            placed++;
+        } else {
+            board[candR[i]][candC[i]] = ROAD;
+        }
+    }
+
+    // Place 14 obstacles (alternating tree and box)
+    int obsPlaced = 0;
+    int tries = 0;
+    while (obsPlaced < 14 && tries < 300) {
+        tries++;
+        int r = (int)GetRandInRange(0, GRID_SIZE);
+        int c = (int)GetRandInRange(0, GRID_SIZE);
+        if (r + c <= 2 ||
+            (r == 0 && c == GRID_SIZE - 1) ||
+            (r == GRID_SIZE - 1 && c == 0) ||
+            (r == GRID_SIZE - 1 && c == GRID_SIZE - 1)) {
+            continue;
+        }
+        if (board[r][c] == ROAD) {
+            if (obsPlaced % 2 == 0) {
+                board[r][c] = TREE;
+            } else {
+                board[r][c] = BOX;
+            }
+            if (boardIsConnected()) {
+                obsPlaced++;
+            } else {
+                board[r][c] = ROAD;
+            }
+        }
+    }
+}
+
+// ============================================================================
+//  HELPERS & SPAWNING
+// ============================================================================
+
+bool isCarAt(int r, int c, int ignoreIndex) {
+    for (int i = 0; i < activeCarCount; i++) {
+        if (i == ignoreIndex) continue;
+        if (carActive[i] && carRow[i] == r && carCol[i] == c) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool isPassengerAt(int r, int c) {
+    for (int i = 0; i < MAX_PASSENGERS; i++) {
+        if (pasActive[i] && pasRow[i] == r && pasCol[i] == c) {
+            return true;
+        }
+    }
+    return false;
+}
 
 
 // ============================================================
