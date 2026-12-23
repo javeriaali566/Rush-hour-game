@@ -27,11 +27,24 @@
 using namespace std;
 
     // CONSTANTS: 
+<<<<<<< Updated upstream
 const int GRID= 20;  // 20 rows and 20 columns
 const int CELL_PX= 36;      //size of a cell
 const int BOARD_X = 20;     //horizontal position    
 const int BOARD_Y = 55;     //vertical position
 const int HUD_X=760;        // the dispaly board
+=======
+const int GRID= 24;  // 24 rows and 24 columns
+const int CELL_PX= 42;     
+const int windowWidth = 1000;
+const int windowHeight = 1020;
+const int CAR_LIMIT = 7;    // keeping it small to avoid traffic
+const int PASSENGER_LIMIT = 5;   //no. of passengers
+const int BLOCK_LIMIT = 10;       // max obstacles
+const int ROUND_SECONDS= 180;      // 180 seconds for one round(3 minutes)
+const int MIN_PASSENGERS = 5;  // minimum passengers standing on the board
+const int TRAIL_LEN = 6;          // how many past cells a car remembers
+>>>>>>> Stashed changes
 
 // Board cell types
 const int ROAD = 0;
@@ -76,7 +89,16 @@ const int dCol[4] = { 0, 1, 0, -1 };
 
 int currentScreen = SCR_MENU;         //the present screen
 
+<<<<<<< Updated upstream
 bool board[GRID][GRID];         
+=======
+
+
+    // obstacles
+int blockRow[BLOCK_LIMIT];           //row of obstacle(cone)
+int blockCol[BLOCK_LIMIT];           //column of obstacle(cone)
+int blockTotal = 0;                  //number of cones used
+>>>>>>> Stashed changes
 
  
    // waiting passengers
@@ -511,6 +533,7 @@ void SetCanvasSize(int width, int height) {
   }
  
   // FOR DRAWING ROADS 
+<<<<<<< Updated upstream
   void Drawroad()
   {
     
@@ -558,6 +581,14 @@ void drawObstacles()
                            CELL_PX / 2, colors[RED]);
 }
 
+=======
+ void Drawroad()
+{
+    DrawSquare(84, 42, CELL_PX, colors[BLACK]);
+    DrawSquare(210, 42, CELL_PX, colors[BLACK]);
+    DrawSquare(336, 42, CELL_PX, colors[BLACK]);
+}
+>>>>>>> Stashed changes
 
 
 //RANDOM NUMBER GENERATOR
@@ -703,12 +734,11 @@ void GameDisplay() {
     glClearColor(0.53, 0.81, 0.98, 1.0);
     glClear(GL_COLOR_BUFFER_BIT);   // apply the background color
 
-     // FOR DRAWING ROAD
-    Drawroad();
-
      // FOR DRAWING THE GRID
     DrawGrid();
    
+     // FOR DRAWING ROAD
+    Drawroad();
 
   // Draw the player's car
     drawCar();
