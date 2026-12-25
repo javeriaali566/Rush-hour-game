@@ -164,7 +164,10 @@ int countPassengers();
 void spawnPassenger(int index);
 void spawnCar(int index);
 void updateStatus(string msg);
-
+void initNewGame();
+void checkOvertake();
+void movePlayer(int dr, int dc);
+void handleSpace();
 
 
 // ============================================================================
@@ -471,7 +474,122 @@ void updateStatus(string msg) {
     statusTimer = 60;
 }
 
+void checkOvertake() {
+    for (int i = 0; i < activeCarCount; i++) {
+        if (!carActive[i] || carOvertakeTimer[i] > 0) continue;
 
+        int dr = ABS(taxiRow - carRow[i]);
+        int dc = ABS(taxiCol - carCol[i]);
+
+        if ((dr == 1 && dc == 0) || (dr == 0 && dc == 1)) {
+            score += 1;
+            overtakesCount++;
+            carOvertakeTimer[i] = 25;
+            updateStatus("Overtake! +1 point");
+        }
+    }
+}
+
+void movePlayer(int dr, int dc) {
+    int nr = taxiRow + dr;
+    int nc = taxiCol + dc;
+
+    if (nr < 0 || nr >= GRID || nc < 0 || nc >= GRID) {
+        return;
+    }
+    if (board[nr][nc] == BUILDING) {
+        return;
+    }
+
+    // Tree or box
+    if (board[nr][nc] == TREE || board[nr][nc] == BOX) {
+        if (taxiHitCooldown == 0) {
+            int penalty = 4;
+            if (taxiColor == RED_TAXI) penalty = 2;
+            score -= penalty;
+            taxiHitCooldown = 8;
+            updateStatus("Hit obstacle! -" + Num2Str(penalty) + " pts");
+        }
+        return;
+    }
+
+    // Passenger
+    if (isPassengerAt(nr, nc)) {
+        if (taxiHitCooldown == 0) {
+            score -= 5;
+            taxiHitCooldown = 10;
+            updateStatus("Hit passenger! -5 pts");
+        }
+        return;
+    }
+
+    // Another car
+    if (isCarAt(nr, nc, -1)) {
+        if (taxiHitCooldown == 0) {
+            int penalty = 2;
+            if (taxiColor == RED_TAXI) penalty = 3;
+            score -= penalty;
+            taxiHitCooldown = 10;
+            updateStatus("Hit another car! -" + Num2Str(penalty) + " pts");
+        }
+        return;
+    }
+
+    taxiRow = nr;
+    taxiCol = nc;
+    checkOvertake();
+}
+
+void handleSpace() {
+    if (!taxiCarrying) {
+        // Pick up a passenger standing next to the taxi
+        for (int i = 0; i < MAX_PASSENGERS; i++) {
+            if (!pasActive[i]) continue;
+            int dist = ABS(taxiRow - pasRow[i]) + ABS(taxiCol - pasCol[i]);
+            if (dist <= 1) {
+                taxiCarrying = true;
+                taxiDestRow = pasDestRow[i];
+                taxiDestCol = pasDestCol[i];
+                pasActive[i] = false;
+                updateStatus("Picked up! Go to GREEN cell.");
+                return;
+            }
+        }
+        updateStatus("Move next to a passenger first!");
+    } else {
+        if (taxiRow == taxiDestRow && taxiCol == taxiDestCol) {
+            taxiCarrying = false;
+            taxiDestRow = -1;
+            taxiDestCol = -1;
+            score += 10;
+            passengersDropped++;
+            updateStatus("Passenger dropped! +10 pts");
+
+            // Keep passengers waiting on the board
+            int needed = 4 - countPassengers();
+            for (int i = 0; i < MAX_PASSENGERS && needed > 0; i++) {
+                if (!pasActive[i]) {
+                    spawnPassenger(i);
+                    needed--;
+                }
+            }
+
+            // Every 2 drops: one more car and faster traffic
+            if (passengersDropped % 2 == 0) {
+                if (activeCarCount < MAX_CARS) {
+                    spawnCar(activeCarCount);
+                    activeCarCount++;
+                }
+                if (trafficMoveInterval > 2) {
+                    trafficMoveInterval--;
+                }
+                updateStatus("Drop +10! Traffic increased!");
+            }
+        } else {
+            updateStatus("Drop only at the GREEN destination!");
+        }
+    }
+}
 
 
 // ============================================================
