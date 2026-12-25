@@ -491,228 +491,7 @@ void SetCanvasSize(int width, int height) {
     glLoadIdentity();
 }
 
-    //DRAW GRID
- void DrawGrid()
- {
-    // vertical lines( | )
-    for (int i=0; i<=GRID; i++)
-    {
-        int x=i*CELL_PX;
-        DrawLine(x,0,x,GRID*CELL_PX,1,colors[MISTY_ROSE]);
-    }
-    //horizontal lines ( ___ )
-    for(int i=0;i<=GRID; i++)
-    {
-        int y=i*CELL_PX;
-        DrawLine(0,y,GRID*CELL_PX,y,1,colors[MISTY_ROSE]);
-    }
- }
-
-  // CELLS FOR ROADS
-  void initializeroadmap()
-  {
-    for (int r=0; r<GRID ;r++)
-    {
-        for (int c=0; c< GRID; c++)
-        {
-            roadmap[r][c]=false;
-        }
-    }
-    for (int c=0; c< GRID; c++)   //HORIZONTAL ROADS
-    {
-        roadmap[1][c]=true;
-        roadmap[4][c]=true;
-        roadmap[7][c]=true;
-    }
-    for (int r=0; r< GRID; r++)   //VERTICAL ROADS
-    {
-        roadmap[r][2]=true;
-        roadmap[r][5]=true;
-        roadmap[r][8]=true;
-    }
-  }
- 
-  // FOR DRAWING ROADS 
-<<<<<<< Updated upstream
-  void Drawroad()
-  {
     
-    for ( int r=0; r<GRID ; r++)
-    {
-        for (int c=0; c<GRID; c++)
-        {
-            if (roadmap[r][c]==true)
-            {
-                int x=c*CELL_PX;
-                int y= (GRID-1-r)* CELL_PX;
-       
-                DrawSquare(x,y,CELL_PX,colors[BLACK]);    
-        }
-    }
-  }
-  }
-
-  //place obstacles
-
-void placeObstacles()
-{
-    int placed = 0;
-    while (placed < 5)
-    {
-        int r = rand() % GRID;
-        int c = rand() % GRID;
-        if (roadmap[r][c] && !obstacle[r][c])
-        {
-            obstacle[r][c] = true;
-            placed++;
-        }
-    }
-}
-
-//draw obstacles
-
-void drawObstacles()
-{
-    for (int r = 0; r < GRID; r++)
-        for (int c = 0; c < GRID; c++)
-            if (obstacle[r][c])
-                DrawSquare(c * CELL_PX + CELL_PX / 4,
-                           (GRID - 1 - r) * CELL_PX + CELL_PX / 4,
-                           CELL_PX / 2, colors[RED]);
-}
-
-=======
- void Drawroad()
-{
-    DrawSquare(84, 42, CELL_PX, colors[BLACK]);
-    DrawSquare(210, 42, CELL_PX, colors[BLACK]);
-    DrawSquare(336, 42, CELL_PX, colors[BLACK]);
-}
->>>>>>> Stashed changes
-
-
-//RANDOM NUMBER GENERATOR
-int pickRandom(int n) {
-    if(n <= 0) return 0;
-    return rand() % n;
-}
-
-
-
-// searching for any obstacle at a cell (r= row, c= column) and return true or -1 if not found
-int blockAt(int r, int c) {
-    for(int i = 0; i < blockTotal; i++) {
-        if(blockRow[i] == r && blockCol[i] == c) return i;
-    }
-    return -1;
-}
-
-//waiting passengers
-int waitingAt(int r, int c) {          
-    for (int i = 0; i < waitTotal; i++)
-        if (waitRow[i] == r && waitCol[i] == c) return i;
-    return -1;
-}
-
-// 'skip' lets a car ignore itself (use -1 to skip nobody)
-int carAt(int r, int c, int skip) { 
-    for (int i = 0; i < carTotal; i++)            //checks all the cars in the game
-        if (i != skip && carRow[i] == r && carCol[i] == c) return i;        
-    return -1;
-}
-
-bool cellTaken(int r, int c) {
-    if (r == myRow && c == myCol) return true;         //myrow=current taxi's row & mycol=current column taxi
-    if (blockAt(r, c) != -1) return true;              // shows obstacle is present
-    if (waitingAt(r, c) != -1) return true;           //passenger waiting
-    if (carAt(r, c, -1) != -1) return true;           //checks car is present or not
-    if (onBoard && r == goalRow && c == goalCol) return true;
-    return false;
-}
-
-bool onRoad(int r, int c) {
-    return r >= 0 && r < GRID && c >= 0 && c < GRID && roadmap[r][c];
-}
-
-bool cellIsFree(int r, int c) {
-    return onRoad(r, c) && !cellTaken(r, c);   //cell will be free only if both conditions are true
-                                               //it is on the road,nothing is occupying it
-}
-
-// finds an empty road cell and stores it in foundRow / foundCol
-bool findFreeRoad() {
-    for (int tries = 0; tries < 500; tries++) {
-        int r = pickRandom(GRID);
-        int c = pickRandom(GRID);
-        if (cellIsFree(r, c)) {
-            foundRow = r;
-            foundCol = c;
-            return true;
-        }
-    }
-    // fallback: scan the whole board
-    for (int r = 0; r < GRID; r++)
-        for (int c = 0; c < GRID; c++)
-            if (cellIsFree(r, c)) {
-                foundRow = r;
-                foundCol = c;
-                return true;
-            }
-    return false;
-}
-
-//Keeps the taxi within the road and avoids obstacles and other cars
-void moveTaxi(int dRow, int dCol) {
-    int r = myRow + dRow, c = myCol + dCol;
-    if (onRoad(r, c) && blockAt(r, c) == -1 && carAt(r, c, -1) == -1) {
-        myRow = r;
-        myCol = c;
-    }
-    carX = myCol * CELL_PX;
-    carY = (GRID - 1 - myRow) * CELL_PX;
-}
-
-// ============================================================
-//  drawCar
-//
-//  Draws the player's car as a white square at (carX, carY).
-//  To change the car's appearance, modify what's inside here.
-// ============================================================
-void drawCar() {
-    // lower of the car
-    DrawRectangle(carX +4, carY +10, 32, 14, colors[WHITE]);
-    // upper small part of the car
-    DrawRectangle(carX +12, carY +24, 16, 10,colors[WHITE]);
-    // tyres of the car
-    DrawCircle(carX +10, carY +10, 8, colors[BLACK]);
-    DrawCircle(carX +30, carY +10, 8 , colors[BLACK]);
-    
-}
-
-
-
-
-// ============================================================
-//  moveDemoCar
-//
-//  Automatically bounces the car left and right across the
-//  screen to demonstrate the Timer function.
-//  This is just an example – you can replace it with your
-//  own movement logic.
-// ============================================================
-void moveDemoCar() {
-    if (movingLeft) {
-        carX -= 10;             // move left by 10 pixels
-        if (carX < 100) {
-            movingLeft = false; // reverse direction at the left edge
-        }
-    } else {
-        carX += 10;             // move right by 10 pixels
-        if (carX > 900) {
-            movingLeft = true;  // reverse direction at the right edge
-        }
-    }
-}
 
 
 // ============================================================
@@ -727,29 +506,45 @@ void moveDemoCar() {
 //  To add new objects, call drawing functions from util.h here.
 // ============================================================
 void GameDisplay() {
+    glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
 
-    // --- Set background color (Red, Green, Blue, Alpha) ---
-    // All values are between 0.0 (dark) and 1.0 (bright).
-    // Currently set to solid black.
-    glClearColor(0.53, 0.81, 0.98, 1.0);
-    glClear(GL_COLOR_BUFFER_BIT);   // apply the background color
+    if (currentScreen == MAIN_MENU) {
+        drawMainMenu();
+    } else if (currentScreen == LEADERBOARD) {
+        drawLeaderboard();
+    } else if (currentScreen == SETUP) {
+        drawSetup();
+    } else if (currentScreen == HELP) {
+        drawHelp();
+    } else if (currentScreen == PLAYING) {
+        drawBoard();
+        drawObstacles();
+        drawPassengers();
+        drawCars();
+        drawTaxi();
+        drawHUD();
+    } else if (currentScreen == GAMEOVER) {
+        drawGameOver();
+    }
 
-     // FOR DRAWING THE GRID
-    DrawGrid();
-   
-     // FOR DRAWING ROAD
-    Drawroad();
-
-  // Draw the player's car
-    drawCar();
-
-    // Show everything on screen (do not remove this line)
     glutSwapBuffers();
-
-    
 }
 
-
+void NonPrintableKeys(int key, int x, int y) {
+    if (currentScreen == PLAYING) {
+        if (key == GLUT_KEY_LEFT) {
+            movePlayer(0, -1);
+        } else if (key == GLUT_KEY_RIGHT) {
+            movePlayer(0, 1);
+        } else if (key == GLUT_KEY_UP) {
+            movePlayer(-1, 0);
+        } else if (key == GLUT_KEY_DOWN) {
+            movePlayer(1, 0);
+        }
+    }
+    glutPostRedisplay();
+}
 
 // ============================================================
 //  NonPrintableKeys
