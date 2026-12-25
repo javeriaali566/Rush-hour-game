@@ -156,8 +156,14 @@ int statusTimer = 0;
 void loadHighScores();
 void saveHighScores(string name, int newScore);
 bool boardIsConnected();
-
-
+void generateBoard();
+bool isCarAt(int r, int c, int ignoreIndex);
+bool isPassengerAt(int r, int c);
+bool isCellFree(int r, int c);
+int countPassengers();
+void spawnPassenger(int index);
+void spawnCar(int index);
+void updateStatus(string msg);
 
 
 
@@ -247,17 +253,17 @@ void saveHighScores(string name, int newScore) {
 
 // Checks that all 4 corners are roads and all road cells connect to (0,0)
 bool boardIsConnected() {
-    if (board[0][0] != ROAD || board[0][GRID_SIZE - 1] != ROAD ||
-        board[GRID_SIZE - 1][0] != ROAD || board[GRID_SIZE - 1][GRID_SIZE - 1] != ROAD) {
+    if (board[0][0] != ROAD || board[0][GRID - 1] != ROAD ||
+        board[GRID - 1][0] != ROAD || board[GRID - 1][GRID - 1] != ROAD) {
         return false;
     }
 }
 
-bool visited[GRID_SIZE][GRID_SIZE];
+bool visited[GRID][GRID];
     int qR[400];
     int qC[400];
-    for (int r = 0; r < GRID_SIZE; r++) {
-        for (int c = 0; c < GRID_SIZE; c++) {
+    for (int r = 0; r < GRID; r++) {
+        for (int c = 0; c < GRID; c++) {
             visited[r][c] = false;
         }
     }
@@ -277,7 +283,7 @@ bool visited[GRID_SIZE][GRID_SIZE];
         for (int d = 0; d < 4; d++) {
             int nr = cr + dRow[d];
             int nc = cc + dCol[d];
-            if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
+            if (nr >= 0 && nr < GRID && nc >= 0 && nc < GRID) {
                 if (!visited[nr][nc] && board[nr][nc] == ROAD) {
                     visited[nr][nc] = true;
                     qR[rear] = nr;
@@ -288,14 +294,183 @@ bool visited[GRID_SIZE][GRID_SIZE];
         }
     }
 
-    for (int r = 0; r < GRID_SIZE; r++) {
-        for (int c = 0; c < GRID_SIZE; c++) {
+    for (int r = 0; r < GRID; r++) {
+        for (int c = 0; c < GRID; c++) {
             if (board[r][c] == ROAD && !visited[r][c]) {
                 return false;
             }
         }
     }
     return true;
+
+    void generateBoard() {
+    for (int r = 0; r < GRID; r++) {
+        for (int c = 0; c < GRID; c++) {
+            board[r][c] = ROAD;
+        }
+    }
+
+    // List of cells where a building may go (not corners / start area)
+    int candR[400];
+    int candC[400];
+    int candCount = 0;
+    for (int r = 0; r < GRID; r++) {
+        for (int c = 0; c < GRID; c++) {
+            if ((r == 0 && c == 0) || (r == 0 && c == 1) || (r == 1 && c == 0) ||
+                (r == 0 && c == GRID - 1) ||
+                (r == GRID - 1 && c == 0) ||
+                (r == GRID - 1 && c == GRID - 1)) {
+                continue;
+            }
+            candR[candCount] = r;
+            candC[candCount] = c;
+            candCount++;
+        }
+    }
+
+    // Shuffle the list
+    for (int i = candCount - 1; i > 0; i--) {
+        int j = (int)GetRandInRange(0, i + 1);
+        int tr = candR[i];
+        candR[i] = candR[j];
+        candR[j] = tr;
+        int tc = candC[i];
+        candC[i] = candC[j];
+        candC[j] = tc;
+    }
+
+    // Place 140 buildings (35% of 400) if the board stays connected
+    int placed = 0;
+    for (int i = 0; i < candCount && placed < 140; i++) {
+        board[candR[i]][candC[i]] = BUILDING;
+        if (boardIsConnected()) {
+            placed++;
+        } else {
+            board[candR[i]][candC[i]] = ROAD;
+        }
+    }
+
+    // Place 14 obstacles (alternating tree and box)
+    int obsPlaced = 0;
+    int tries = 0;
+    while (obsPlaced < 14 && tries < 300) {
+        tries++;
+        int r = (int)GetRandInRange(0, GRID);
+        int c = (int)GetRandInRange(0, GRID);
+        if (r + c <= 2 ||
+            (r == 0 && c == GRID - 1) ||
+            (r == GRID - 1 && c == 0) ||
+            (r == GRID - 1 && c == GRID - 1)) {
+            continue;
+        }
+        if (board[r][c] == ROAD) {
+            if (obsPlaced % 2 == 0) {
+                board[r][c] = TREE;
+            } else {
+                board[r][c] = BOX;
+            }
+            if (boardIsConnected()) {
+                obsPlaced++;
+            } else {
+                board[r][c] = ROAD;
+            }
+        }
+    }
+}
+
+// ============================================================================
+//  HELPERS & SPAWNING
+// ============================================================================
+
+bool isCarAt(int r, int c, int ignoreIndex) {
+    for (int i = 0; i < activeCarCount; i++) {
+        if (i == ignoreIndex) continue;
+        if (carActive[i] && carRow[i] == r && carCol[i] == c) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool isPassengerAt(int r, int c) {
+    for (int i = 0; i < MAX_PASSENGERS; i++) {
+        if (pasActive[i] && pasRow[i] == r && pasCol[i] == c) {
+            return true;
+        }
+    }
+    return false;
+}
+
+
+bool isCellFree(int r, int c) {
+    if (r < 0 || r >= GRID || c < 0 || c >= GRID) return false;
+    if (board[r][c] != ROAD) return false;
+    if (taxiRow == r && taxiCol == c) return false;
+    if (isCarAt(r, c, -1)) return false;
+    if (isPassengerAt(r, c)) return false;
+    return true;
+}
+
+int countPassengers() {
+    int count = 0;
+    for (int i = 0; i < MAX_PASSENGERS; i++) {
+        if (pasActive[i]) count++;
+    }
+    return count;
+}
+
+
+void spawnPassenger(int index) {
+    int pr = 0;
+    int pc = 0;
+    for (int tries = 0; tries < 500; tries++) {
+        pr = (int)GetRandInRange(0, GRID);
+        pc = (int)GetRandInRange(0, GRID);
+        if (isCellFree(pr, pc)) break;
+    }
+
+    int dr = 0;
+    int dc = 0;
+    for (int tries = 0; tries < 500; tries++) {
+        dr = (int)GetRandInRange(0, GRID);
+        dc = (int)GetRandInRange(0, GRID);
+        if (board[dr][dc] == ROAD && !(dr == pr && dc == pc)) break;
+    }
+
+    pasRow[index] = pr;
+    pasCol[index] = pc;
+    pasDestRow[index] = dr;
+    pasDestCol[index] = dc;
+    pasActive[index] = true;
+}
+
+
+void spawnCar(int index) {
+    // Traffic cars are never RED or YELLOW
+    int allowedColors[6] = { BLUE, CYAN, PURPLE, DARK_ORANGE, MAGENTA, TEAL };
+
+    int cr = 0;
+    int cc = 0;
+    for (int tries = 0; tries < 500; tries++) {
+        cr = (int)GetRandInRange(0, GRID);
+        cc = (int)GetRandInRange(0, GRID);
+        if (cr + cc <= 2) continue;
+        if (isCellFree(cr, cc)) break;
+    }
+
+    carRow[index] = cr;
+    carCol[index] = cc;
+    carFacing[index] = (int)GetRandInRange(0, 4);
+    carColor[index] = allowedColors[index % 6];
+    carActive[index] = true;
+    carOvertakeTimer[index] = 0;
+}
+
+void updateStatus(string msg) {
+    statusMessage = msg;
+    statusTimer = 60;
+}
+
 
 
 
