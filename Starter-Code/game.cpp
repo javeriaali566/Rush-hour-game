@@ -168,7 +168,14 @@ void initNewGame();
 void checkOvertake();
 void movePlayer(int dr, int dc);
 void handleSpace();
-
+void moveTrafficCars();
+int screenX(int col);
+int screenY(int row);
+void drawBoard();
+void drawObstacles();
+void drawPassengers();
+void drawCars();
+void drawTaxi();
 
 // ============================================================================
 //  HIGH SCORES (file handling)
@@ -589,6 +596,165 @@ void handleSpace() {
             updateStatus("Drop only at the GREEN destination!");
         }
     }
+}
+
+void moveTrafficCars() {
+    for (int i = 0; i < activeCarCount; i++) {
+        if (!carActive[i]) continue;
+
+        int r = carRow[i];
+        int c = carCol[i];
+        int d = carFacing[i];
+
+        // Directions to try: straight, right, left, back
+        int tryList[4];
+        tryList[0] = d;
+        tryList[1] = (d + 1) % 4;
+        tryList[2] = (d + 3) % 4;
+        tryList[3] = (d + 2) % 4;
+
+        // 20% chance to turn instead of going straight
+        if (GetRandInRange(0, 10) < 2) {
+            int tmp = tryList[0];
+            tryList[0] = tryList[1];
+            tryList[1] = tmp;
+        }
+
+        for (int k = 0; k < 4; k++) {
+            int nr = r + dRow[tryList[k]];
+            int nc = c + dCol[tryList[k]];
+
+            if (nr < 0 || nr >= GRID || nc < 0 || nc >= GRID) continue;
+            if (board[nr][nc] != ROAD) continue;
+            if (isPassengerAt(nr, nc)) continue;
+            if (isCarAt(nr, nc, i)) continue;
+
+            // Car runs into the player's taxi
+            if (taxiRow == nr && taxiCol == nc) {
+                if (taxiHitCooldown == 0) {
+                    int penalty = 2;
+                    if (taxiColor == RED_TAXI) penalty = 3;
+                    score -= penalty;
+                    taxiHitCooldown = 10;
+                    updateStatus("Traffic hit you! -" + Num2Str(penalty) + " pts");
+                }
+                continue;
+            }
+
+            carRow[i] = nr;
+            carCol[i] = nc;
+            carFacing[i] = tryList[k];
+            break;
+        }
+    }
+}
+
+
+// ============================================================================
+//  DRAWING
+// ============================================================================
+
+int screenX(int col) {
+    return BOARD_X + col * CELL_PX;
+}
+
+int screenY(int row) {
+    return BOARD_Y + (GRID - 1 - row) * CELL_PX;
+}
+
+void drawBoard() {
+    DrawRectangle(BOARD_X - 4, BOARD_Y - 4,
+                  GRID * CELL_PX + 8, GRID * CELL_PX + 8,
+                  colors[DARK_SLATE_GRAY]);
+
+    for (int r = 0; r < GRID; r++) {
+        for (int c = 0; c < GRID; c++) {
+            int sx = screenX(c);
+            int sy = screenY(r);
+
+            if (board[r][c] == BUILDING) {
+                DrawSquare(sx, sy, CELL_PX, colors[BLACK]);
+                DrawRectangle(sx + 6, sy + 6, CELL_PX - 12, CELL_PX - 12, colors[DIM_GRAY]);
+                DrawSquare(sx + 10, sy + 10, CELL_PX - 20, colors[BLACK]);
+            } else {
+                DrawSquare(sx, sy, CELL_PX, colors[WHITE]);
+                DrawLine(sx, sy, sx + CELL_PX, sy, 1, colors[LIGHT_GRAY]);
+                DrawLine(sx, sy, sx, sy + CELL_PX, 1, colors[LIGHT_GRAY]);
+            }
+        }
+    }
+
+    // Green destination cell
+    if (taxiCarrying && taxiDestRow >= 0) {
+        int dx = screenX(taxiDestCol);
+        int dy = screenY(taxiDestRow);
+        DrawSquare(dx + 2, dy + 2, CELL_PX - 4, colors[GREEN]);
+        DrawSquare(dx + 9, dy + 9, CELL_PX - 18, colors[LIME_GREEN]);
+    }
+}
+
+void drawObstacles() {
+    for (int r = 0; r < GRID; r++) {
+        for (int c = 0; c < GRID; c++) {
+            if (board[r][c] != TREE && board[r][c] != BOX) continue;
+
+            int sx = screenX(c);
+            int sy = screenY(r);
+
+            if (board[r][c] == TREE) {
+                DrawRectangle(sx + 15, sy + 4, 6, 12, colors[SADDLE_BROWN]);
+                DrawCircle(sx + 18, sy + 22, 10, colors[FOREST_GREEN]);
+            } else {
+                DrawSquare(sx + 6, sy + 6, CELL_PX - 12, colors[PERU]);
+                DrawLine(sx + 6, sy + 6, sx + CELL_PX - 6, sy + CELL_PX - 6, 2, colors[SADDLE_BROWN]);
+                DrawLine(sx + 6, sy + CELL_PX - 6, sx + CELL_PX - 6, sy + 6, 2, colors[SADDLE_BROWN]);
+            }
+        }
+    }
+}
+
+void drawPassengers() {
+    for (int i = 0; i < MAX_PASSENGERS; i++) {
+        if (!pasActive[i]) continue;
+
+        int cx = screenX(pasCol[i]) + CELL_PX / 2;
+        int cy = screenY(pasRow[i]) + CELL_PX / 2;
+
+        // Stick figure
+        DrawCircle(cx, cy + 9, 4.5f, colors[BLACK]);
+        DrawLine(cx, cy + 4, cx, cy - 6, 2, colors[BLACK]);
+        DrawLine(cx - 7, cy + 1, cx + 7, cy + 1, 2, colors[BLACK]);
+        DrawLine(cx, cy - 6, cx - 5, cy - 14, 2, colors[BLACK]);
+        DrawLine(cx, cy - 6, cx + 5, cy - 14, 2, colors[BLACK]);
+    }
+}
+
+void drawCars() {
+    for (int i = 0; i < activeCarCount; i++) {
+        if (!carActive[i]) continue;
+
+        int sx = screenX(carCol[i]);
+        int sy = screenY(carRow[i]);
+
+        DrawRectangle(sx + 4, sy + 10, CELL_PX - 8, 14, colors[carColor[i]]);
+        DrawRectangle(sx + 9, sy + 20, CELL_PX - 18, 6, colors[LIGHT_STEEL_BLUE]);
+        DrawCircle(sx + 10, sy + 8, 4.0f, colors[BLACK]);
+        DrawCircle(sx + CELL_PX - 10, sy + 8, 4.0f, colors[BLACK]);
+    }
+}
+
+void drawTaxi() {
+    int sx = screenX(taxiCol);
+    int sy = screenY(taxiRow);
+
+    int bodyColor = RED;
+    if (taxiColor == YELLOW_TAXI) bodyColor = YELLOW;
+
+    DrawRectangle(sx + 3, sy + 10, CELL_PX - 6, 15, colors[bodyColor]);
+    DrawRectangle(sx + 12, sy + 25, 12, 5, colors[BLACK]);
+    DrawRectangle(sx + 8, sy + 16, CELL_PX - 16, 7, colors[LIGHT_CYAN]);
+    DrawCircle(sx + 10, sy + 8, 4.5f, colors[BLACK]);
+    DrawCircle(sx + CELL_PX - 10, sy + 8, 4.5f, colors[BLACK]);
 }
 
 
