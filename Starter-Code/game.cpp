@@ -775,6 +775,11 @@ void SetCanvasSize(int width, int height) {
     glLoadIdentity();
 }
 
+<<<<<<< HEAD
+    
+
+
+=======
 void GameDisplay() {
     glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -815,6 +820,7 @@ void NonPrintableKeys(int key, int x, int y) {
     }
     glutPostRedisplay();
 }
+>>>>>>> origin/main
 // ============================================================
 //  GameDisplay
 //
@@ -827,29 +833,45 @@ void NonPrintableKeys(int key, int x, int y) {
 //  To add new objects, call drawing functions from util.h here.
 // ============================================================
 void GameDisplay() {
+    glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
 
-    // --- Set background color (Red, Green, Blue, Alpha) ---
-    // All values are between 0.0 (dark) and 1.0 (bright).
-    // Currently set to solid black.
-    glClearColor(0.53, 0.81, 0.98, 1.0);
-    glClear(GL_COLOR_BUFFER_BIT);   // apply the background color
+    if (currentScreen == MAIN_MENU) {
+        drawMainMenu();
+    } else if (currentScreen == LEADERBOARD) {
+        drawLeaderboard();
+    } else if (currentScreen == SETUP) {
+        drawSetup();
+    } else if (currentScreen == HELP) {
+        drawHelp();
+    } else if (currentScreen == PLAYING) {
+        drawBoard();
+        drawObstacles();
+        drawPassengers();
+        drawCars();
+        drawTaxi();
+        drawHUD();
+    } else if (currentScreen == GAMEOVER) {
+        drawGameOver();
+    }
 
-     // FOR DRAWING THE GRID
-    DrawGrid();
-   
-     // FOR DRAWING ROAD
-    Drawroad();
-
-  // Draw the player's car
-    drawCar();
-
-    // Show everything on screen (do not remove this line)
     glutSwapBuffers();
-
-    
 }
 
-
+void NonPrintableKeys(int key, int x, int y) {
+    if (currentScreen == PLAYING) {
+        if (key == GLUT_KEY_LEFT) {
+            movePlayer(0, -1);
+        } else if (key == GLUT_KEY_RIGHT) {
+            movePlayer(0, 1);
+        } else if (key == GLUT_KEY_UP) {
+            movePlayer(-1, 0);
+        } else if (key == GLUT_KEY_DOWN) {
+            movePlayer(1, 0);
+        }
+    }
+    glutPostRedisplay();
+}
 
 // ============================================================
 //  NonPrintableKeys
