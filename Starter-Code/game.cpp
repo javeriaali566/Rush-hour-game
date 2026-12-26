@@ -948,63 +948,7 @@ void SetCanvasSize(int width, int height) {
     glLoadIdentity();
 }
 
-<<<<<<< HEAD
     
-
-
-=======
-void GameDisplay() {
-    glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
-
-    if (currentScreen == MAIN_MENU) {
-        drawMainMenu();
-    } else if (currentScreen == LEADERBOARD) {
-        drawLeaderboard();
-    } else if (currentScreen == SETUP) {
-        drawSetup();
-    } else if (currentScreen == HELP) {
-        drawHelp();
-    } else if (currentScreen == PLAYING) {
-        drawBoard();
-        drawObstacles();
-        drawPassengers();
-        drawCars();
-        drawTaxi();
-        drawHUD();
-    } else if (currentScreen == GAMEOVER) {
-        drawGameOver();
-    }
-
-    glutSwapBuffers();
-}
-
-void NonPrintableKeys(int key, int x, int y) {
-    if (currentScreen == PLAYING) {
-        if (key == GLUT_KEY_LEFT) {
-            movePlayer(0, -1);
-        } else if (key == GLUT_KEY_RIGHT) {
-            movePlayer(0, 1);
-        } else if (key == GLUT_KEY_UP) {
-            movePlayer(-1, 0);
-        } else if (key == GLUT_KEY_DOWN) {
-            movePlayer(1, 0);
-        }
-    }
-    glutPostRedisplay();
-}
->>>>>>> origin/main
-// ============================================================
-//  GameDisplay
-//
-//  This function is called automatically every frame to draw
-//  everything on screen.
-//
-//  ORDER MATTERS: things drawn later appear on top of things
-//  drawn earlier (like layers of paper).
-//
-//  To add new objects, call drawing functions from util.h here.
-// ============================================================
 void GameDisplay() {
     glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -1046,138 +990,112 @@ void NonPrintableKeys(int key, int x, int y) {
     glutPostRedisplay();
 }
 
-// ============================================================
-//  NonPrintableKeys
-//
-//  Called automatically when an arrow key (or similar
-//  non-letter key) is pressed.
-//
-//  key  -> which key was pressed (e.g. GLUT_KEY_LEFT)
-//  x, y -> mouse position when the key was pressed (pixels)
-// ============================================================
-void NonPrintableKeys(int key, int x, int y) {
-
-    if (key == GLUT_KEY_LEFT) {
-        carX -= 10;         // move car left
-    }
-    else if (key == GLUT_KEY_RIGHT) {
-        carX += 10;         // move car right
-    }
-    else if (key == GLUT_KEY_UP) {
-        carY += 10;         // move car up
-    }
-    else if (key == GLUT_KEY_DOWN) {
-        carY -= 10;         // move car down
-    }
-
-    glutPostRedisplay();    // redraw the screen after the key press
-}
-
-
-// ============================================================
-//  PrintableKeys
-//
-//  Called automatically when a regular key (a letter, number,
-//  Enter, Escape, etc.) is pressed.
-//
-//  key  -> ASCII code of the key pressed
-//  x, y -> mouse position when the key was pressed (pixels)
-// ============================================================
 void PrintableKeys(unsigned char key, int x, int y) {
-
-    // Press Escape (ASCII 27) to close the game
-    if (key == 27) {
-        exit(0);
+    if (currentScreen == MAIN_MENU) {
+        if (key == '1') {
+            currentScreen = SETUP;
+        } else if (key == '2') {
+            loadHighScores();
+            currentScreen = LEADERBOARD;
+        } else if (key == '3') {
+            currentScreen = HELP;
+        } else if (key == '4' || key == KEY_ESC) {
+            exit(0);
+        }
+    } else if (currentScreen == LEADERBOARD || currentScreen == HELP) {
+        if (key == 'b' || key == 'B' || key == KEY_ESC) {
+            currentScreen = MAIN_MENU;
+        }
+    } else if (currentScreen == SETUP) {
+        if (key == KEY_ESC) {
+            currentScreen = MAIN_MENU;
+        } else if (key == '1') {
+            selectedColorChoice = 0;
+        } else if (key == '2') {
+            selectedColorChoice = 1;
+        } else if (key == '3') {
+            selectedColorChoice = 2;
+        } else if (key == 8 || key == 127) {
+            // Backspace
+            if (playerName != "") {
+                playerName.erase(playerName.size() - 1, 1);
+            }
+        } else if (key == 13 || key == 10) {
+            // Enter
+            if (playerName == "") {
+                playerName = "Fatima";
+            }
+            initNewGame();
+            currentScreen = PLAYING;
+        } else if ((key >= 'a' && key <= 'z') || (key >= 'A' && key <= 'Z') ||
+                   (key >= '0' && key <= '9') || key == '_' || key == ' ') {
+            if ((int)playerName.size() < 16) {
+                playerName += (char)key;
+            }
+        }
+    } else if (currentScreen == PLAYING) {
+        if (key == KEY_ESC) {
+            exit(0);
+        } else if (key == ' ') {
+            handleSpace();
+        } else if (key == 'm' || key == 'M') {
+            currentScreen = MAIN_MENU;
+        }
+    } else if (currentScreen == GAMEOVER) {
+        if (key == 'r' || key == 'R') {
+            initNewGame();
+            currentScreen = PLAYING;
+        } else if (key == 'm' || key == 'M') {
+            currentScreen = MAIN_MENU;
+        } else if (key == KEY_ESC) {
+            exit(0);
+        }
     }
-
-    // Press 'b' or 'B' to place a bomb (placeholder – add your logic here)
-    if (key == 'b' || key == 'B') {
-        cout << "Bomb placed at (" << carX << ", " << carY << ")" << endl;
-    }
-
-    glutPostRedisplay();    // redraw the screen after the key press
+    glutPostRedisplay();
 }
 
-
-// ============================================================
-//  Timer
-//
-//  Called automatically at a regular interval (every 100 ms
-//  by default, which is about 10 times per second).
-//
-//  Use this function to:
-//    - Move objects automatically
-//    - Check for collisions
-//    - Update the score
-//    - Spawn enemies
-//
-//  Do NOT remove the glutTimerFunc call at the bottom –
-//  it schedules the next Timer call.
-// ============================================================
 void Timer(int unused) {
+    if (currentScreen == PLAYING) {
+        elapsedMs += 50;
 
-    // Move the demo car back and forth automatically
-    moveDemoCar();
+        if (taxiHitCooldown > 0) taxiHitCooldown--;
 
-    // Schedule the next Timer call (100 ms = 0.1 seconds from now)
-    glutTimerFunc(100, Timer, 0);
+        if (statusTimer > 0) {
+            statusTimer--;
+            if (statusTimer == 0) {
+                statusMessage = "Rush Hour - Fatima & Javeria";
+            }
+        }
 
-    glutPostRedisplay();    // redraw the screen after each timer tick
-}
+        for (int i = 0; i < activeCarCount; i++) {
+            if (carOvertakeTimer[i] > 0) {
+                carOvertakeTimer[i]--;
+            }
+        }
 
+        trafficTickCounter++;
+        if (trafficTickCounter >= trafficMoveInterval) {
+            trafficTickCounter = 0;
+            moveTrafficCars();
+        }
 
-// ============================================================
-//  MouseMoved
-//
-//  Called automatically when the mouse moves inside the window
-//  WITHOUT any button being held down.
-//
-//  x, y -> current mouse position in window pixels
-//  Note: y = 0 is the TOP of the window (opposite of drawing coords)
-// ============================================================
-void MouseMoved(int x, int y) {
-    // Uncomment the line below to print mouse position to the terminal:
-    // cout << "Mouse at (" << x << ", " << y << ")" << endl;
-    glutPostRedisplay();
-}
-
-
-// ============================================================
-//  MousePressedAndMoved
-//
-//  Called automatically when the mouse moves inside the window
-//  WITH a button held down (i.e. click-and-drag).
-//
-//  x, y -> current mouse position in window pixels
-// ============================================================
-void MousePressedAndMoved(int x, int y) {
-    // Uncomment the line below to print mouse position to the terminal:
-    // cout << "Dragging at (" << x << ", " << y << ")" << endl;
-    glutPostRedisplay();
-}
-
-
-// ============================================================
-//  MouseClicked
-//
-//  Called automatically when a mouse button is pressed or
-//  released inside the game window.
-//
-//  button -> which button: GLUT_LEFT_BUTTON or GLUT_RIGHT_BUTTON
-//  state  -> GLUT_DOWN (pressed) or GLUT_UP (released)
-//  x, y   -> mouse position when the click happened (pixels)
-// ============================================================
-void MouseClicked(int button, int state, int x, int y) {
-
-    if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN) {
-        cout << "Left click at (" << x << ", " << y << ")" << endl;
-    }
-    else if (button == GLUT_RIGHT_BUTTON && state == GLUT_DOWN) {
-        cout << "Right click at (" << x << ", " << y << ")" << endl;
+        // 3 minutes finished
+        if (elapsedMs >= GAME_TIME_MS) {
+            if (!scoreSaved) {
+                saveHighScores(playerName, score);
+                scoreSaved = true;
+            }
+            currentScreen = GAMEOVER;
+        }
     }
 
+    glutTimerFunc(50, Timer, 0);
     glutPostRedisplay();
 }
+
+void MouseMoved(int x, int y) { }
+void MousePressedAndMoved(int x, int y) { }
+void MouseClicked(int button, int state, int x, int y) { }
 
 
 // ============================================================
@@ -1196,13 +1114,15 @@ int main(int argc, char* argv[]) {
     int windowHeight = 840;
 
     InitRandomizer();                              // seed the random number generator
+    loadHighScores();
+
 
     initializeroadmap();
     glutInit(&argc, argv);                         // initialize the graphics library
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);  // use double-buffering for smooth animation
     glutInitWindowPosition(50, 50);                // position of the window on screen
     glutInitWindowSize(windowWidth, windowHeight); // size of the window in pixels
-    glutCreateWindow("Rush Hour - Department of Computing"); // window title bar text
+    glutCreateWindow("Rush Hour - Fatima Riaz & Javeria Ali Raja"); // window title bar text
     SetCanvasSize(windowWidth, windowHeight);      // set up the coordinate system
 
     // Tell the library which functions to call for each event:
@@ -1212,7 +1132,7 @@ int main(int argc, char* argv[]) {
     glutMouseFunc(MouseClicked);            // mouse button clicks
     glutPassiveMotionFunc(MouseMoved);      // mouse movement (no button held)
     glutMotionFunc(MousePressedAndMoved);   // mouse movement (button held down)
-    glutTimerFunc(100, Timer, 0);           // start the timer (fires every 100 ms)
+    glutTimerFunc(50 Timer, 0);           // start the timer (fires every 100 ms)
     // Hand control to the library – it will call our functions as needed.
     // This line never returns.
     glutMainLoop();

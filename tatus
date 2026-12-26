@@ -1,0 +1,15 @@
+* [33m52fdb32[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mjaveriaali-tasks[m[33m, [m[1;31morigin/javeriaali-tasks[m[33m)[m edited game display function
+*   [33m44b20a8[m Merge main into javeriaali-tasks
+[32m|[m[33m\[m  
+[32m|[m *   [33mf90b5bc[m Merge branch 'javeriaali-tasks' of https://github.com/javeriaali566/PF-project into javeriaali-tasks
+[32m|[m [34m|[m[35m\[m  
+[32m|[m * [35m|[m [33m159ed7f[m Updated game funtions
+[32m|[m * [35m|[m [33m7bf4ecf[m game board manufacture functions
+* [35m|[m [35m|[m [33mb3f84c7[m Update game changes
+[35m|[m [35m|[m[35m/[m  
+[35m|[m[35m/[m[35m|[m   
+* [35m|[m [33md804d4c[m Resolved merge conflict
+[35m|[m[35m/[m  
+* [33m428931e[m highscores,savescores,boardisconnected functions are added
+* [33me25b64b[m added obstacles function
+* [33m60e58f4[m changes and move taxi function
