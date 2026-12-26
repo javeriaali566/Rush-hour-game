@@ -27,24 +27,13 @@
 using namespace std;
 
     // CONSTANTS: 
-<<<<<<< Updated upstream
-const int GRID= 20;  // 20 rows and 20 columns
-const int CELL_PX= 36;      //size of a cell
-const int BOARD_X = 20;     //horizontal position    
-const int BOARD_Y = 55;     //vertical position
-const int HUD_X=760;        // the dispaly board
-=======
-const int GRID= 24;  // 24 rows and 24 columns
-const int CELL_PX= 42;     
-const int windowWidth = 1000;
-const int windowHeight = 1020;
-const int CAR_LIMIT = 7;    // keeping it small to avoid traffic
-const int PASSENGER_LIMIT = 5;   //no. of passengers
-const int BLOCK_LIMIT = 10;       // max obstacles
-const int ROUND_SECONDS= 180;      // 180 seconds for one round(3 minutes)
-const int MIN_PASSENGERS = 5;  // minimum passengers standing on the board
-const int TRAIL_LEN = 6;          // how many past cells a car remembers
->>>>>>> Stashed changes
+
+const int GRID = 20;
+const int CELL_PX = 36;
+const int BOARD_X = 20;
+const int BOARD_Y = 55;
+const int HUD_X = 760;
+
 
 // Board cell types
 const int ROAD = 0;
@@ -65,12 +54,13 @@ const int WIN_SCORE = 100;
 //=================================================================
 // screens                    //they can be given any values but should be different from eachother
 //=================================================================
-const int SCR_MENU = 0;
-const int SCR_BOARD = 1;
-const int SCR_PICK_TAXI = 2;
-const int SCR_NAME = 3;
-const int SCR_PLAY = 4;
-const int SCR_END = 5;
+const int MAIN_MENU = 0;
+const int LEADERBOARD = 1;
+const int SETUP = 2;
+const int HELP = 3;
+const int PLAYING = 4;
+const int GAMEOVER = 5;
+
 
 // Direction vectors: Up, Right, Down, Left
 const int dRow[4] = { -1, 0, 1, 0 };
@@ -87,33 +77,24 @@ const int dCol[4] = { 0, 1, 0, -1 };
         
 
 
-int currentScreen = SCR_MENU;         //the present screen
+int currentScreen = MAIN_MENU;    //the present screen
 
-<<<<<<< Updated upstream
-bool board[GRID][GRID];         
-=======
-
-
-    // obstacles
-int blockRow[BLOCK_LIMIT];           //row of obstacle(cone)
-int blockCol[BLOCK_LIMIT];           //column of obstacle(cone)
-int blockTotal = 0;                  //number of cones used
->>>>>>> Stashed changes
+int board[GRID][GRID];
 
  
    // waiting passengers
-int pasRow[PASSENGER_LIMIT];
-int pasCol[PASSENGER_LIMIT];
-int pasDestRow[MAX_PASSENGERS];
-int pasDestCol[MAX_PASSENGERS];
+int pasRow[ MAX_PASSENGERS ];
+int pasCol[ MAX_PASSENGERS ];
+int pasDestRow[ MAX_PASSENGERS ];
+int pasDestCol[ MAX_PASSENGERS ];
 bool pasActive[MAX_PASSENGERS];
 
 
    // traffic cars (one slot per car in each array)
-int carRow[CAR_LIMIT];
-int carCol[CAR_LIMIT];
-int carFacing[CAR_LIMIT];   
-int carColor[CAR_LIMIT];              
+int carRow[MAX_CARS];
+int carCol[MAX_CARS];
+int carFacing[MAX_CARS];   
+int carColor[MAX_CARS];              
 bool carActive[MAX_CARS];
 int carOvertakeTimer[MAX_CARS];
 
@@ -272,6 +253,7 @@ bool boardIsConnected() {
         board[GRID - 1][0] != ROAD || board[GRID - 1][GRID - 1] != ROAD) {
         return false;
     }
+       return true;
 }
 
 bool visited[GRID][GRID];
@@ -1116,8 +1098,6 @@ int main(int argc, char* argv[]) {
     InitRandomizer();                              // seed the random number generator
     loadHighScores();
 
-
-    initializeroadmap();
     glutInit(&argc, argv);                         // initialize the graphics library
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGBA);  // use double-buffering for smooth animation
     glutInitWindowPosition(50, 50);                // position of the window on screen
@@ -1132,7 +1112,7 @@ int main(int argc, char* argv[]) {
     glutMouseFunc(MouseClicked);            // mouse button clicks
     glutPassiveMotionFunc(MouseMoved);      // mouse movement (no button held)
     glutMotionFunc(MousePressedAndMoved);   // mouse movement (button held down)
-    glutTimerFunc(50 Timer, 0);           // start the timer (fires every 100 ms)
+    glutTimerFunc(50, Timer, 0);           // start the timer (fires every 100 ms)
     // Hand control to the library – it will call our functions as needed.
     // This line never returns.
     glutMainLoop();
