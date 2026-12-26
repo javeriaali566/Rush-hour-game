@@ -176,7 +176,12 @@ void drawObstacles();
 void drawPassengers();
 void drawCars();
 void drawTaxi();
-
+void drawHUD();
+void drawMainMenu();
+void drawLeaderboard();
+void drawSetup();
+void drawHelp();
+void drawGameOver();
 // ============================================================================
 //  HIGH SCORES (file handling)
 // ============================================================================
@@ -757,7 +762,175 @@ void drawTaxi() {
     DrawCircle(sx + CELL_PX - 10, sy + 8, 4.5f, colors[BLACK]);
 }
 
+void drawHUD() {
+    DrawString(20, 800, "RUSH HOUR  -  By Fatima Riaz & Javeria Ali Raja", colors[GOLD]);
+    DrawRoundRect(HUD_X - 10, 50, 250, 730, colors[DARK_SLATE_GRAY], 12);
 
+    int secLeft = (GAME_TIME_MS - elapsedMs) / 1000;
+    if (secLeft < 0) secLeft = 0;
+    int mins = secLeft / 60;
+    int secs = secLeft % 60;
+    string timeStr = Num2Str(mins) + ":";
+    if (secs < 10) timeStr = timeStr + "0";
+    timeStr = timeStr + Num2Str(secs);
+
+    DrawString(HUD_X + 5, 740, "Driver: " + playerName, colors[WHITE]);
+
+    if (score >= WIN_SCORE) {
+        DrawString(HUD_X + 5, 695, "Score: " + Num2Str(score) + " / 100", colors[LIME_GREEN]);
+    } else {
+        DrawString(HUD_X + 5, 695, "Score: " + Num2Str(score) + " / 100", colors[YELLOW]);
+    }
+
+    if (secLeft <= 20) {
+        DrawString(HUD_X + 5, 650, "Time: " + timeStr, colors[TOMATO]);
+    } else {
+        DrawString(HUD_X + 5, 650, "Time: " + timeStr, colors[CYAN]);
+    }
+
+    if (taxiColor == YELLOW_TAXI) {
+        DrawString(HUD_X + 5, 605, "Taxi: Yellow (Fast)", colors[YELLOW]);
+    } else {
+        DrawString(HUD_X + 5, 605, "Taxi: Red (Tough)", colors[TOMATO]);
+    }
+
+    DrawString(HUD_X + 5, 560, "Drops: " + Num2Str(passengersDropped), colors[WHITE]);
+    DrawString(HUD_X + 5, 520, "Overtakes: " + Num2Str(overtakesCount), colors[WHITE]);
+    DrawString(HUD_X + 5, 480, "Traffic: " + Num2Str(activeCarCount) + " cars", colors[LIGHT_GRAY]);
+
+    if (taxiCarrying) {
+        DrawString(HUD_X + 5, 430, "IN TAXI -> GREEN", colors[LIME_GREEN]);
+    } else {
+        DrawString(HUD_X + 5, 430, "EMPTY (Find Man)", colors[BISQUE]);
+    }
+
+    DrawLine(HUD_X, 355, HUD_X + 230, 355, 2, colors[GRAY]);
+
+    DrawString(HUD_X + 5, 315, "Controls:", colors[GOLD]);
+    DrawString(HUD_X + 5, 275, "Arrows: Drive", colors[WHITE]);
+    DrawString(HUD_X + 5, 240, "Space: Pick/Drop", colors[WHITE]);
+    DrawString(HUD_X + 5, 170, "M: Main Menu", colors[WHITE]);
+    DrawString(HUD_X + 5, 135, "ESC: Exit", colors[WHITE]);
+
+    DrawString(HUD_X + 5, 80, "Fatima & Javeria", colors[GOLD]);
+    DrawString(20, 20, statusMessage, colors[LIME_GREEN]);
+}
+void drawMainMenu() {
+    DrawRoundRect(90, 80, 840, 680, colors[DARK_SLATE_GRAY], 18);
+
+    DrawString(340, 690, "RUSH HOUR TAXI GAME", colors[GOLD]);
+    DrawString(215, 640, "Collaborative C++ Project by Fatima Riaz & Javeria Ali Raja", colors[CYAN]);
+    DrawLine(150, 610, 870, 610, 2, colors[GRAY]);
+
+    DrawString(310, 520, "1.  Start New Game", colors[YELLOW]);
+    DrawString(310, 460, "2.  View Leaderboard (Top 5)", colors[WHITE]);
+    DrawString(310, 400, "3.  Rules & Bonus Features", colors[WHITE]);
+    DrawString(310, 340, "4.  Exit Game", colors[TOMATO]);
+
+    DrawLine(150, 270, 870, 270, 2, colors[GRAY]);
+    DrawString(250, 210, "Press 1, 2, 3, or 4 on your keyboard", colors[LIME_GREEN]);
+    DrawString(200, 140, "PF (CS07) Group Project - Fatima Riaz & Javeria Ali Raja", colors[LIGHT_GRAY]);
+}
+
+void drawLeaderboard() {
+    DrawRoundRect(120, 100, 780, 640, colors[DARK_SLATE_GRAY], 18);
+
+    DrawString(330, 675, "TOP 5 LEADERBOARD", colors[GOLD]);
+    DrawString(270, 630, "Rush Hour by Fatima Riaz & Javeria Ali Raja", colors[CYAN]);
+    DrawLine(170, 600, 850, 600, 2, colors[GRAY]);
+
+    if (highCount == 0) {
+        DrawString(280, 460, "Leaderboard is empty! Play a game first.", colors[WHITE]);
+    } else {
+        for (int i = 0; i < highCount; i++) {
+            int yPos = 530 - i * 65;
+            string entry = Num2Str(i + 1) + ".  " + highNames[i] + "   -   " + Num2Str(highScores[i]) + " pts";
+            if (i == 0) {
+                DrawString(280, yPos, entry, colors[YELLOW]);
+            } else {
+                DrawString(280, yPos, entry, colors[WHITE]);
+            }
+        }
+    }
+
+    DrawString(320, 160, "Press B or ESC to return to Menu", colors[LIME_GREEN]);
+}
+
+void drawSetup() {
+    DrawRoundRect(120, 100, 780, 640, colors[DARK_SLATE_GRAY], 18);
+
+    DrawString(340, 675, "DRIVER & TAXI SETUP", colors[GOLD]);
+    DrawString(255, 630, "Group Project: Fatima Riaz & Javeria Ali Raja", colors[CYAN]);
+    DrawLine(170, 600, 850, 600, 2, colors[GRAY]);
+
+    DrawString(200, 540, "Step 1: Choose Taxi Color (Press 1, 2, or 3):", colors[WHITE]);
+
+    if (selectedColorChoice == 0) {
+        DrawString(240, 485, "[1] Yellow Taxi (Faster)", colors[YELLOW]);
+    } else {
+        DrawString(240, 485, "[1] Yellow Taxi (Faster)", colors[LIGHT_GRAY]);
+    }
+    if (selectedColorChoice == 1) {
+        DrawString(240, 435, "[2] Red Taxi (Tougher vs Obstacles)", colors[TOMATO]);
+    } else {
+        DrawString(240, 435, "[2] Red Taxi (Tougher vs Obstacles)", colors[LIGHT_GRAY]);
+    }
+    if (selectedColorChoice == 2) {
+        DrawString(240, 385, "[3] Random Taxi Color", colors[LIME_GREEN]);
+    } else {
+        DrawString(240, 385, "[3] Random Taxi Color", colors[LIGHT_GRAY]);
+    }
+
+    DrawLine(170, 340, 850, 340, 2, colors[GRAY]);
+    DrawString(200, 290, "Step 2: Type Your Name & Press ENTER:", colors[WHITE]);
+
+    DrawRoundRect(200, 210, 620, 55, colors[BLACK], 8);
+    if (playerName == "") {
+        DrawString(220, 230, "(Type your name...)", colors[GRAY]);
+    } else {
+        DrawString(220, 230, playerName + "_", colors[YELLOW]);
+    }
+
+    DrawString(240, 145, "ENTER = Start Game   |   ESC = Back to Menu", colors[LIME_GREEN]);
+}
+
+void drawHelp() {
+    DrawRoundRect(80, 70, 860, 700, colors[DARK_SLATE_GRAY], 18);
+
+    DrawString(300, 710, "RULES & BONUS FEATURES", colors[GOLD]);
+    DrawString(230, 665, "Created by Fatima Riaz & Javeria Ali Raja (C++)", colors[CYAN]);
+    DrawLine(130, 635, 890, 635, 2, colors[GRAY]);
+
+    DrawString(140, 585, "- Goal: Score 100+ points within 3 minutes to WIN.", colors[WHITE]);
+    DrawString(140, 535, "- Move: Arrow Keys | Pick/Drop Passenger: SPACEBAR", colors[WHITE]);
+    DrawString(140, 485, "- Drop at GREEN cell = +10 pts | Overtake car = +1 pt", colors[LIME_GREEN]);
+    DrawString(140, 435, "- Penalties: Hit person -5 | Yellow (obs -4, car -2)", colors[TOMATO]);
+    DrawString(140, 385, "- Penalties: Red (obs -2, car -3)", colors[TOMATO]);
+    DrawString(140, 280, "BONUS: Random 35% Building / 65% Reachable Board!", colors[YELLOW]);
+    DrawString(140, 225, "Every 2 drops: +1 Traffic Car & Faster Traffic!", colors[CYAN]);
+
+    DrawString(310, 120, "Press B or ESC to return to Menu", colors[LIME_GREEN]);
+}
+
+void drawGameOver() {
+    DrawRoundRect(130, 110, 760, 620, colors[DARK_SLATE_GRAY], 18);
+
+    if (score >= WIN_SCORE) {
+        DrawString(320, 650, "YOU WIN! GREAT DRIVING!", colors[LIME_GREEN]);
+    } else {
+        DrawString(320, 650, "TIME'S UP! GAME OVER!", colors[TOMATO]);
+    }
+    DrawString(255, 600, "Rush Hour by Fatima Riaz & Javeria Ali Raja", colors[CYAN]);
+    DrawLine(180, 570, 840, 570, 2, colors[GRAY]);
+
+    DrawString(290, 500, "Driver: " + playerName, colors[WHITE]);
+    DrawString(290, 445, "Final Score: " + Num2Str(score) + " pts", colors[YELLOW]);
+    DrawString(290, 390, "Passengers Dropped: " + Num2Str(passengersDropped), colors[WHITE]);
+    DrawString(290, 335, "Cars Overtaken: " + Num2Str(overtakesCount), colors[WHITE]);
+    DrawString(290, 275, "Score saved to highscores.txt!", colors[LIME_GREEN]);
+
+    DrawString(240, 180, "Press R to Play Again  |  Press M for Menu", colors[GOLD]);
+}
 // ============================================================
 //  SetCanvasSize
 //
