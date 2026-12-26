@@ -252,8 +252,7 @@ bool boardIsConnected() {
     if (board[0][0] != ROAD || board[0][GRID - 1] != ROAD ||
         board[GRID - 1][0] != ROAD || board[GRID - 1][GRID - 1] != ROAD) {
         return false;
-    }
-       return true;
+    } 
 }
 
 bool visited[GRID][GRID];
@@ -297,8 +296,9 @@ bool visited[GRID][GRID];
                 return false;
             }
         }
-    }
+    
     return true;
+    }
 
     void generateBoard() {
     for (int r = 0; r < GRID; r++) {
@@ -466,6 +466,48 @@ void spawnCar(int index) {
 void updateStatus(string msg) {
     statusMessage = msg;
     statusTimer = 60;
+}
+
+void initNewGame() {
+    generateBoard();
+
+    int finalColor = selectedColorChoice;
+    if (finalColor == 2) {
+        finalColor = (int)GetRandInRange(0, 2);
+    }
+
+    taxiRow = 0;
+    taxiCol = 0;
+    taxiColor = finalColor;
+    taxiCarrying = false;
+    taxiDestRow = -1;
+    taxiDestCol = -1;
+    taxiHitCooldown = 0;
+
+    score = 0;
+    passengersDropped = 0;
+    overtakesCount = 0;
+    activeCarCount = 4;
+    elapsedMs = 0;
+    scoreSaved = false;
+    trafficMoveInterval = 6;
+    trafficTickCounter = 0;
+
+    for (int i = 0; i < MAX_CARS; i++) {
+        carActive[i] = false;
+    }
+    for (int i = 0; i < MAX_PASSENGERS; i++) {
+        pasActive[i] = false;
+    }
+
+    for (int i = 0; i < activeCarCount; i++) {
+        spawnCar(i);
+    }
+    for (int i = 0; i < 4; i++) {
+        spawnPassenger(i);
+    }
+
+    updateStatus("Drive! Press SPACE near a passenger.");
 }
 
 void checkOvertake() {
