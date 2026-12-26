@@ -253,7 +253,7 @@ bool boardIsConnected() {
         board[GRID - 1][0] != ROAD || board[GRID - 1][GRID - 1] != ROAD) {
         return false;
     } 
-}
+
 
 bool visited[GRID][GRID];
     int qR[400];
@@ -299,6 +299,7 @@ bool visited[GRID][GRID];
     
     return true;
     }
+}
 
     void generateBoard() {
     for (int r = 0; r < GRID; r++) {
