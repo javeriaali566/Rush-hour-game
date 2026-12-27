@@ -163,6 +163,7 @@ void drawLeaderboard();
 void drawSetup();
 void drawHelp();
 void drawGameOver();
+void checkRoad(int r, int c);
 // ============================================================================
 //  HIGH SCORES (file handling)
 // ============================================================================
@@ -248,58 +249,48 @@ void saveHighScores(string name, int newScore) {
 
 
 // Checks that all 4 corners are roads and all road cells connect to (0,0)
-bool boardIsConnected() {
-    if (board[0][0] != ROAD || board[0][GRID - 1] != ROAD ||
-        board[GRID - 1][0] != ROAD || board[GRID - 1][GRID - 1] != ROAD) {
-        return false;
-    } 
-
-
 bool visited[GRID][GRID];
-    int qR[400];
-    int qC[400];
-    for (int r = 0; r < GRID; r++) {
-        for (int c = 0; c < GRID; c++) {
-            visited[r][c] = false;
+
+void checkRoad(int r, int c)
+{
+    visited[r][c] = true;
+
+    for (int d = 0; d < 4; d++)
+    {
+        int nr = r + dRow[d];
+        int nc = c + dCol[d];
+
+        if (nr >= 0 && nr < GRID && nc >= 0 && nc < GRID &&
+            board[nr][nc] == ROAD && !visited[nr][nc])
+        {
+            checkRoad(nr, nc);
         }
-    }
-
-    int front = 0;
-    int rear = 0;
-    qR[rear] = 0;
-    qC[rear] = 0;
-    rear++;
-    visited[0][0] = true;
-
-    while (front < rear) {
-        int cr = qR[front];
-        int cc = qC[front];
-        front++;
-
-        for (int d = 0; d < 4; d++) {
-            int nr = cr + dRow[d];
-            int nc = cc + dCol[d];
-            if (nr >= 0 && nr < GRID && nc >= 0 && nc < GRID) {
-                if (!visited[nr][nc] && board[nr][nc] == ROAD) {
-                    visited[nr][nc] = true;
-                    qR[rear] = nr;
-                    qC[rear] = nc;
-                    rear++;
-                }
-            }
-        }
-    }
-
-    for (int r = 0; r < GRID; r++) {
-        for (int c = 0; c < GRID; c++) {
-            if (board[r][c] == ROAD && !visited[r][c]) {
-                return false;
-            }
-        }
-    
-    return true;
     }
 }
+
+bool boardIsConnected()
+{
+    if (board[0][0] != ROAD || board[0][GRID - 1] != ROAD ||
+        board[GRID - 1][0] != ROAD || board[GRID - 1][GRID - 1] != ROAD)
+    {
+        return false;
+    }
+
+    for (int r = 0; r < GRID; r++)
+        for (int c = 0; c < GRID; c++)
+            visited[r][c] = false;
+
+    checkRoad(0, 0);
+
+    for (int r = 0; r < GRID; r++)
+        for (int c = 0; c < GRID; c++)
+            if (board[r][c] == ROAD && !visited[r][c])
+                return false;
+
+    return true;
+}
+
+
 
     void generateBoard() {
     for (int r = 0; r < GRID; r++) {
