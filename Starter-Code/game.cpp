@@ -330,7 +330,7 @@ bool boardIsConnected()
 
     // Place 140 buildings (35% of 400) if the board stays connected
     int placed = 0;
-    for (int i = 0; i < candCount && placed < 140; i++) {
+    for (int i = 0; i < candCount && placed < 90; i++) {
         board[candR[i]][candC[i]] = BUILDING;
         if (boardIsConnected()) {
             placed++;
